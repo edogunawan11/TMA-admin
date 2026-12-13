@@ -1,12 +1,11 @@
 <!DOCTYPE html>
-<html lang="id">
-<head>
+<html lang="id"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>TMA Contraktor — Administrasi Lapangan & Proyek (Sync)</title>
+<title>TMA Contraktor — Administrasi Lapangan &amp; Proyek (Sync)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
 <style>
 :root {
   --bg: #f3f2ef;
@@ -1708,8 +1707,7 @@ body.in-mod table.tbl-mat-alam tbody tr:hover td {
   }
 }
 </style>
-</head>
-<body>
+</head><body class="">
 
 <div class="app">
   <!-- Desktop Sidebar -->
@@ -1743,7 +1741,7 @@ body.in-mod table.tbl-mat-alam tbody tr:hover td {
         <span class="top-date" id="storageBadge" title="Ukuran data tersimpan di browser"></span>
         <button class="btn" id="topPdf" onclick="window.print()" title="Cetak atau simpan halaman ini ke PDF">📄 Cetak PDF</button>
         <button class="bell-btn" onclick="go('tagihan')" title="Cek Tagihan Jatuh Tempo">
-          🔔<span class="dot" id="bellDot" hidden></span>
+          🔔<span class="dot" id="bellDot" hidden=""></span>
         </button>
         <div class="avatar mob-avatar">EG</div>
       </div>
@@ -1773,12 +1771,12 @@ body.in-mod table.tbl-mat-alam tbody tr:hover td {
         <div id="storageWarn"></div>
         <div class="panel" style="margin-bottom:18px" id="cloudConfigPanel">
           <div class="panel-hd">
-            <h3>🔗 Koneksi Google Sheets (Sinkron HP & Laptop)</h3>
+            <h3>🔗 Koneksi Google Sheets (Sinkron HP &amp; Laptop)</h3>
             <span id="cloudStateLabel">Mode Lokal</span>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
             <input type="url" id="gasUrlInput" placeholder="Tempel URL Web App Google Apps Script di sini (https://script.google.com/macros/s/.../exec)" style="flex:1;min-width:240px">
-            <button class="btn primary" type="button" id="saveGasUrlBtn">Simpan & Sinkronkan</button>
+            <button class="btn primary" type="button" id="saveGasUrlBtn">Simpan &amp; Sinkronkan</button>
             <button class="btn" type="button" id="clearGasUrlBtn">Putuskan</button>
           </div>
         </div>
@@ -1863,7 +1861,7 @@ body.in-mod table.tbl-mat-alam tbody tr:hover td {
           <button class="btn" id="bak" title="Backup semua data ke JSON (ke folder terpilih jika tersedia)">☁️ Backup</button>
           <button class="btn" id="pickDir" title="Pilih atau ganti folder penyimpanan backup JSON">📁 Folder Backup</button>
           <button class="btn" id="res" title="Pulihkan data dari JSON">📂 Pulihkan</button>
-          <input type="file" id="file" accept=".json" hidden>
+          <input type="file" id="file" accept=".json" hidden="">
         </div>
 
         <div class="table-wrap"><table id="t"></table></div>
@@ -1932,7 +1930,7 @@ body.in-mod table.tbl-mat-alam tbody tr:hover td {
 
 <div id="toast"></div>
 
-<script id="potret">window.AWAL = { kepala: document.head.innerHTML, badan: document.body.innerHTML, kelas: document.body.className };</script>
+<script id="potret">window.AWAL = { kepala: document.head.innerHTML, badan: document.body.innerHTML, kelas: document.body.className };</script><script>window.MODE_LIHAT = true;</script>
 <script>
 var M = {
   material: {
@@ -4132,5 +4130,17 @@ function gabungService() {
   };
 })();
 </script>
-</body>
-</html>
+<script>(function modeLihat(alamat) {
+  getGasUrl = function() { return alamat; };
+  setGasUrl = pushToSheets = schedulePushToSheets = function() {};
+  ed = del = paid = function() {};
+  var st = document.createElement("style");
+  st.textContent = "@media screen{.form-card,#t .x,.hero-actions,#cloudConfigPanel,#bak,#pickDir,#res,.note,#storageBadge,#storageWarn{display:none !important}}";
+  document.head.appendChild(st);
+  var judul = document.querySelector("#sheetBg h4"), plus = document.querySelector(".bnav-plus");
+  if (judul) judul.textContent = "Semua Menu";
+  if (plus) { plus.textContent = "☰"; plus.title = "Semua Menu"; }
+  pullFromSheets(true);
+  setInterval(function() { if (!document.hidden) pullFromSheets(true); }, 60000);
+})("https://script.google.com/macros/s/AKfycbztXmR1p4U_zMt5N0e9wQTG5IfuzWNh7Et-naYem_6myF6BPv2EpjR3fO469TraCIgR/exec");</script>
+</body></html>
