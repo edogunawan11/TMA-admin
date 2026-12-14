@@ -2726,6 +2726,7 @@ function view() {
     var s = getStokMap();
     o.h = ["Material", "Satuan", "Masuk", "Keluar", "Sisa stok"];
     Object.keys(s).sort().forEach(function(key) {
+      if (q && (s[key].n + " " + s[key].u).toLowerCase().indexOf(q) < 0) return;
       var z = s[key], sisa = Math.round((z.m - z.k) * 100) / 100;
       var badge = sisa < 0
         ? "<span class='badge b-red mono'>" + sisa.toLocaleString("id-ID") + "</span>"
@@ -2995,7 +2996,7 @@ function draw() {
   table();
   var c = !!V[cur];
   if ($("dr")) $("dr").style.display = c ? "none" : "flex";
-  if ($("q")) $("q").style.display = c ? "none" : "";
+  if ($("q")) $("q").style.display = c && cur !== "stok" ? "none" : "";
 }
 
 function doSave() {
