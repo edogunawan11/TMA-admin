@@ -1723,6 +1723,14 @@ body.in-mod table.tbl-mat-alam tbody tr:hover td {
   .wk-detail-wrap th,.wk-detail-wrap td{padding:6px 4px !important;font-size:11px !important;white-space:normal !important}
 }
 </style>
+<style>
+@media screen and (max-width:700px){
+  body[data-mod=timesheet] .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  body[data-mod=timesheet] #t{min-width:680px !important}
+  body[data-mod=timesheet] #t th,body[data-mod=timesheet] #t td{white-space:nowrap !important;overflow-wrap:normal !important}
+  body[data-mod=timesheet] #t td:nth-child(10){white-space:normal !important;min-width:110px}
+}
+</style>
 </head><body class="">
 
 <div class="app">
@@ -1934,12 +1942,14 @@ body.in-mod table.tbl-mat-alam tbody tr:hover td {
       <button onclick="toggleSheet();go('pembelian_bbm')">🛒 Pembelian BBM</button>
       <button onclick="toggleSheet();go('bbm')">⛽ Pemakaian BBM</button>
       <button onclick="toggleSheet();go('stok_bbm')">🛢️ Stok BBM</button>
+      <button onclick="toggleSheet();go('timesheet')">⏱️ Timesheet Alat</button>
       <button onclick="toggleSheet();go('tagihan')">🧾 Tagihan</button>
       <button onclick="toggleSheet();go('inventaris')">🏗️ Inventaris</button>
       <button onclick="toggleSheet();go('service')">🔧 Service Alat</button>
       <button onclick="toggleSheet();go('supplier')">👥 Supplier</button>
       <button onclick="toggleSheet();go('stok')">📦 Stok Material</button>
       <button onclick="toggleSheet();go('rekap')">📊 Rekap Bulanan</button>
+      <button onclick="toggleSheet();go('rekap_ts')">🧮 Rekap Timesheet</button>
     </div>
   </div>
 </div>
@@ -2000,6 +2010,11 @@ var M = {
     sub: "Catat pengisian solar/BBM untuk kendaraan dan alat berat",
     f: [["tgl", "Tanggal", "date"], ["unit", "Kendaraan/alat", "pick", "inventaris"], ["ltr", "Liter", "number"], ["op", "Operator", "text"], ["km", "Keterangan", "text"]]
   },
+  timesheet: {
+    n: "Timesheet Alat",
+    sub: "Catat jam kerja alat per hari; solar diambil otomatis dari Pemakaian BBM",
+    f: [["tgl", "Tanggal", "date"], ["unit", "Alat", "pick", "inventaris"], ["op", "Operator", "text"], ["mulai", "Jam mulai", "time"], ["selesai", "Jam selesai", "time"], ["ist", "Istirahat (jam)", "number"], ["sb", "Standby / rusak (jam)", "number"], ["ket", "Keterangan", "text"]]
+  },
   tagihan: {
     n: "Tagihan",
     sub: "Pantau tagihan supplier, vendor, dan status jatuh tempo pembayaran",
@@ -2026,10 +2041,11 @@ var M = {
 var V = {
   stok: { n: "Stok Material", sub: "Perhitungan otomatis sisa stok dari total material masuk dikurangi keluar" },
   stok_bbm: { n: "Stok BBM", sub: "Perhitungan otomatis total pembelian BBM dikurangi total pemakaian BBM" },
+  rekap_ts: { n: "Rekap Timesheet", sub: "Jam kerja, standby, solar, dan liter per jam untuk tiap alat dalam satu bulan" },
   rekap: { n: "Rekap Bulanan", sub: "Ringkasan operasional, pengeluaran BBM, pengecoran, dan tagihan per bulan" }
 };
 
-var DK = { material: "tgl", material_alam: "tgl", keluar: "tgl", pengecoran: "tgl", service: "tgl", pembelian_bbm: "tgl", bbm: "tgl", tagihan: "tempo" };
+var DK = { material: "tgl", material_alam: "tgl", keluar: "tgl", pengecoran: "tgl", service: "tgl", pembelian_bbm: "tgl", bbm: "tgl", timesheet: "tgl", tagihan: "tempo" };
 var OPT = { tindakan: 1, jenis: 1, bengkel: 1, sj: 1, sup: 1, ket: 1, op: 1, km: 1, lok: 1, kontak: 1, plat: 1, armada: 1 };
 
 function sStr(v) {
@@ -2296,7 +2312,7 @@ function names(src) {
 
 var HARI = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
 var MN = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
-var TL = { material_alam: "Total ritasi", pengecoran: "Total volume", tagihan: "Total tagihan", bbm: "Total BBM", service: "Total biaya", material: "Total jumlah", keluar: "Total jumlah", inventaris: "Total jumlah" };
+var TL = { material_alam: "Total ritasi", pengecoran: "Total volume", tagihan: "Total tagihan", bbm: "Total BBM", timesheet: "Total jam kerja", service: "Total biaya", material: "Total jumlah", keluar: "Total jumlah", inventaris: "Total jumlah" };
 
 function fd(s) {
   var p = sStr(s).split("-");
@@ -2314,9 +2330,9 @@ function initTopDate() {
 
 var SB_GROUPS = [
   ["", [["", "🏠", "Beranda"]]],
-  ["Pencatatan", [["material", "📥", "Material Masuk"], ["keluar", "📤", "Material Keluar"], ["material_alam", "⛰️", "Material Alam"], ["pengecoran", "🚚", "Pengecoran"], ["pembelian_bbm", "🛒", "Pembelian BBM"], ["bbm", "⛽", "Pemakaian BBM"]]],
+  ["Pencatatan", [["material", "📥", "Material Masuk"], ["keluar", "📤", "Material Keluar"], ["material_alam", "⛰️", "Material Alam"], ["pengecoran", "🚚", "Pengecoran"], ["pembelian_bbm", "🛒", "Pembelian BBM"], ["bbm", "⛽", "Pemakaian BBM"], ["timesheet", "⏱️", "Timesheet Alat"]]],
   ["Keuangan dan Aset", [["tagihan", "🧾", "Tagihan"], ["inventaris", "🏗️", "Inventaris"], ["service", "🔧", "Service"], ["supplier", "👥", "Supplier"]]],
-  ["Laporan", [["stok", "📦", "Stok Material"], ["stok_bbm", "🛢️", "Stok BBM"], ["rekap", "📊", "Rekap Bulanan"]]]
+  ["Laporan", [["stok", "📦", "Stok Material"], ["stok_bbm", "🛢️", "Stok BBM"], ["rekap", "📊", "Rekap Bulanan"], ["rekap_ts", "🧮", "Rekap Timesheet"]]]
 ];
 
 function renderSidebar() {
@@ -2524,13 +2540,15 @@ function home() {
       ["pengecoran", "🚚", "Pengecoran", ((D.pengecoran || []).length) + " truk"],
       ["pembelian_bbm", "🛒", "Pembelian BBM", ((D.pembelian_bbm || []).length) + " transaksi"],
       ["bbm", "⛽", "Pemakaian BBM", (Number(bbmLtr) || 0).toLocaleString("id-ID") + " L"],
+      ["timesheet", "⏱️", "Timesheet Alat", ((D.timesheet || []).length) + " catatan"],
       ["tagihan", "🧾", "Tagihan", ((late || []).length) + " jatuh tempo"],
       ["inventaris", "🏗️", "Inventaris", ((D.inventaris || []).length) + " unit"],
       ["service", "🔧", "Service Alat", ((D.service || []).length) + " riwayat"],
       ["supplier", "👥", "Supplier", ((D.supplier || []).length) + " mitra"],
       ["stok", "📦", "Stok Material", "Cek sisa gudang"],
       ["stok_bbm", "🛢️", "Stok BBM", (Number(bbmSisaVol) || 0).toLocaleString("id-ID") + " L sisa"],
-      ["rekap", "📊", "Rekap Bulanan", "Ringkasan & cetak"]
+      ["rekap", "📊", "Rekap Bulanan", "Ringkasan & cetak"],
+      ["rekap_ts", "🧮", "Rekap Timesheet", "Jam kerja per alat"]
     ];
     if ($("mobTiles")) {
       $("mobTiles").innerHTML = tiles.map(function(t) {
@@ -2561,9 +2579,10 @@ function form() {
   if ($("formTitle")) $("formTitle").textContent = "Tambah catatan baru";
 
   if (V[cur]) {
-    card.style.display = cur === "rekap" ? "block" : "none";
-    f.innerHTML = cur === "rekap" ? "<label>Bulan Rekap<input type='month' id='mon' value='" + mon + "'></label>" : "";
-    if (cur === "rekap" && $("mon")) $("mon").onchange = function() { mon = this.value; draw(); };
+    var adaBln = cur === "rekap" || cur === "rekap_ts";
+    card.style.display = adaBln ? "block" : "none";
+    f.innerHTML = adaBln ? "<label>Bulan Rekap<input type='month' id='mon' value='" + mon + "'></label>" : "";
+    if (adaBln && $("mon")) $("mon").onchange = function() { mon = this.value; draw(); };
     return;
   }
 
@@ -2607,6 +2626,21 @@ function form() {
   f.innerHTML = h;
   if ($("sv")) $("sv").onclick = doSave;
   if ($("cx")) $("cx").onclick = function() { form(); };
+  if (cur == "timesheet" && f.elements.ist) {
+    f.elements.ist.value = "1";
+    f.elements.sb.value = "0";
+    var syncTsReq = function() {
+      var mEmpty = sTrim(f.elements.mulai && f.elements.mulai.value) === "";
+      var sEmpty = sTrim(f.elements.selesai && f.elements.selesai.value) === "";
+      var sbNum = fNum(f.elements.sb && f.elements.sb.value);
+      var fullSb = mEmpty && sEmpty && sbNum > 0;
+      if (f.elements.mulai) f.elements.mulai.required = !fullSb;
+      if (f.elements.selesai) f.elements.selesai.required = !fullSb;
+    };
+    if (f.elements.sb) f.elements.sb.addEventListener("input", syncTsReq);
+    if (f.elements.mulai) f.elements.mulai.addEventListener("input", syncTsReq);
+    if (f.elements.selesai) f.elements.selesai.addEventListener("input", syncTsReq);
+  }
 }
 
 function ed(i) {
@@ -2629,6 +2663,31 @@ function ed(i) {
   if ($("cx")) $("cx").hidden = false;
   window.scrollTo(0, 0);
 }
+
+function tsMenit(t) {
+  var p = /^(\d{1,2}):(\d{2})/.exec(sTrim(t));
+  return p ? (+p[1]) * 60 + (+p[2]) : null;
+}
+function tsJam(r) {
+  var a = tsMenit(r && r.mulai), b = tsMenit(r && r.selesai);
+  if (a === null || b === null) return 0;
+  if (a === b && fNum(r && r.sb) > 0) return 0;
+  if (b <= a) b += 1440;
+  return Math.max(0, Math.round(((b - a) / 60 - fNum(r.ist) - fNum(r.sb)) * 100) / 100);
+}
+function tsSolar(r) {
+  return (D.bbm || []).reduce(function(a, x) {
+    return a + (sTrim(x && x.unit) === sTrim(r.unit) && sTrim(x && x.tgl) === sTrim(r.tgl) ? fNum(x.ltr) : 0);
+  }, 0);
+}
+function tsPertama(i) {
+  var L = D.timesheet || [], r = L[i] || {};
+  for (var j = 0; j < i; j++) {
+    if (L[j] && sTrim(L[j].unit) === sTrim(r.unit) && sTrim(L[j].tgl) === sTrim(r.tgl)) return false;
+  }
+  return true;
+}
+function tsF(n) { return (Math.round(n * 100) / 100).toLocaleString("id-ID"); }
 
 function fmt(x, v) {
   if (v === undefined || v === null || sTrim(v) === "") return "<span style='color:var(--mu)'>-</span>";
@@ -2700,6 +2759,14 @@ function summary() {
       [r.length + " catatan", "Total catatan", 0],
       [rp(r.filter(function(x) { return sSlice(sTrim(x && x.tgl), 0, 7) == m; }).reduce(function(a, x) { return a + fNum(x && x.hrg); }, 0)), "Biaya service bulan ini", 1],
       [rp(r.reduce(function(a, x) { return a + fNum(x && x.hrg); }, 0)), "Total biaya service", 0]
+    ];
+  } else if (cur == "timesheet") {
+    var mT = sSlice(today(), 0, 7), bT = r.filter(function(x) { return sSlice(sTrim(x && x.tgl), 0, 7) == mT; }), aT = {};
+    bT.forEach(function(x) { aT[sTrim(x.unit)] = 1; });
+    s = [
+      [tsF(bT.reduce(function(a, x) { return a + tsJam(x); }, 0)) + " jam", "Jam kerja bulan ini", 1],
+      [Object.keys(aT).length + " alat", "Alat aktif bulan ini", 0],
+      [r.length + " catatan", "Total catatan", 0]
     ];
   } else if (cur == "pembelian_bbm") {
     var totVol = r.reduce(function(a, x) { return a + fNum(x && x.vol); }, 0);
@@ -2805,8 +2872,31 @@ function view() {
     return o;
   }
 
+  if (cur == "rekap_ts") {
+    o.h = ["Alat", "Hari kerja", "Jam kerja", "Standby / rusak (jam)", "Solar (L)", "Liter / jam"];
+    var ra = {}, tH = 0, tJ = 0, tS = 0, tL = 0;
+    (D.timesheet || []).filter(function(r) { return sSlice(sTrim(r && r.tgl), 0, 7) == mon; }).forEach(function(r) {
+      var z = ra[sTrim(r.unit) || "(tanpa alat)"] = ra[sTrim(r.unit) || "(tanpa alat)"] || { d: {}, j: 0, s: 0, l: 0 };
+      var jm = tsJam(r);
+      if (jm > 0) z.d[sTrim(r.tgl)] = 1;
+      z.j += jm; z.s += fNum(r.sb);
+    });
+    (D.bbm || []).filter(function(r) { return sSlice(sTrim(r && r.tgl), 0, 7) == mon; }).forEach(function(r) {
+      var z = ra[sTrim(r.unit)];
+      if (z) z.l += fNum(r.ltr);
+    });
+    Object.keys(ra).sort().forEach(function(k) {
+      var z = ra[k], h = Object.keys(z.d).length;
+      tH += h; tJ += z.j; tS += z.s; tL += z.l;
+      add([k, h + " hari", tsF(z.j) + " jam", tsF(z.s) + " jam", z.l ? tsF(z.l) + " L" : "-", z.j > 0 && z.l ? tsF(z.l / z.j) : "-"], -1, 0);
+    });
+    if (Object.keys(ra).length) add(["TOTAL", tH + " hari", tsF(tJ) + " jam", tsF(tS) + " jam", tL ? tsF(tL) + " L" : "-", tJ > 0 && tL ? tsF(tL / tJ) : "-"], -1, 0);
+    return o;
+  }
+
   var F = M[cur].f, dk = DK[cur];
   o.h = F.map(function(x) { return x[1]; });
+  if (cur == "timesheet") o.h.splice(7, 0, "Jam kerja", "Solar (L)");
   (D[cur] || []).forEach(function(r, i) {
     if (!r || typeof r !== "object") return;
     var rowDate = dk ? sTrim(r[dk]) : "";
@@ -2816,6 +2906,11 @@ function view() {
     o.i.push(i);
     o.x.push(F.map(function(x) { return r[x[0]] === undefined || r[x[0]] === null ? "" : r[x[0]]; }));
     o.r.push(F.map(function(x) { return fmt(x, r[x[0]]); }));
+    if (cur == "timesheet") {
+      var jk = tsJam(r), sol = tsPertama(i) ? tsSolar(r) : 0;
+      o.x[o.x.length - 1].splice(7, 0, jk, sol);
+      o.r[o.r.length - 1].splice(7, 0, "<b class='mono'>" + tsF(jk) + " jam</b>", sol ? "<span class='mono'>" + tsF(sol) + " L</span>" : "<span style='color:var(--mu)'>-</span>");
+    }
     o.l.push(cur == "tagihan" && sTrim(r.st) == "Belum dibayar" && sTrim(r.tempo) && sTrim(r.tempo) < today());
   });
   var dk = DK[cur];
@@ -2894,6 +2989,7 @@ function tots(rs) {
   if (cur == "tagihan") return rp(sm("nom"));
   if (cur == "pembelian_bbm") return id(r2(sm("vol"))) + " Liter";
   if (cur == "bbm") return id(r2(sm("ltr"))) + " L";
+  if (cur == "timesheet") return id(r2(rs.reduce(function(a, r) { return a + tsJam(r); }, 0))) + " jam";
   if (cur == "service") return rp(sm("hrg"));
   if (cur == "material" || cur == "keluar") {
     var g = {};
@@ -2929,7 +3025,7 @@ function ph() {
   }
   var v = view(), c = !!V[cur], rs = c ? [] : v.i.map(function(i) { return (D[cur] || [])[i] || {}; }),
       q = sTrim($("q") && $("q").value), a = sTrim($("d1") && $("d1").value), b = sTrim($("d2") && $("d2").value), t = c ? "" : tots(rs), m = [],
-      per = cur == "rekap" ? (mon ? "Bulan " + fd(mon + "-01").replace(/^\d+ /, "") : "") : (c || !DK[cur] ? "" : (a || b ? "Periode " + (a ? fd(a) : "awal") + " s/d " + (b ? fd(b) : "sekarang") : "Semua tanggal"));
+      per = (cur == "rekap" || cur == "rekap_ts") ? (mon ? "Bulan " + fd(mon + "-01").replace(/^\d+ /, "") : "") : (c || !DK[cur] ? "" : (a || b ? "Periode " + (a ? fd(a) : "awal") + " s/d " + (b ? fd(b) : "sekarang") : "Semua tanggal"));
 
   if (!c) {
     m.push(["Filter pencarian", q || "-"]);
@@ -2957,6 +3053,7 @@ function foot(v) {
   else if (cur == "tagihan") t += " · total " + rp(sm("nom"));
   else if (cur == "pembelian_bbm") t += " · total " + id(Math.round(sm("vol") * 100) / 100) + " Liter";
   else if (cur == "bbm") t += " · total " + id(Math.round(sm("ltr") * 100) / 100) + " L";
+  else if (cur == "timesheet") t += " · total jam kerja " + id(Math.round(rs.reduce(function(a, r) { return a + tsJam(r); }, 0) * 100) / 100) + " jam";
   else if (cur == "service") t += " · total biaya " + rp(sm("hrg"));
   else if (cur == "material" || cur == "keluar") {
     var g = {};
@@ -3021,7 +3118,8 @@ function doSave() {
   M[cur].f.forEach(function(x) {
     var el = $("f") && $("f").elements[x[0]];
     var v = sTrim(el ? el.value : "");
-    if (v === "" && !OPT[x[0]]) miss = miss || x[1];
+    var isFullSb = (cur == "timesheet" && (x[0] == "mulai" || x[0] == "selesai") && fNum($("f") && $("f").elements["sb"] && $("f").elements["sb"].value) > 0 && sTrim($("f").elements["mulai"] && $("f").elements["mulai"].value) === "" && sTrim($("f").elements["selesai"] && $("f").elements["selesai"].value) === "");
+    if (v === "" && !OPT[x[0]] && !isFullSb) miss = miss || x[1];
     if (x[2] == "number" && !(cur == "bbm" && x[0] == "km")) {
       v = num(v);
       if (v !== "" && isNaN(v)) bad = bad || x[1];
