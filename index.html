@@ -2041,7 +2041,7 @@ var M = {
 var V = {
   stok: { n: "Stok Material", sub: "Perhitungan otomatis sisa stok dari total material masuk dikurangi keluar" },
   stok_bbm: { n: "Stok BBM", sub: "Perhitungan otomatis total pembelian BBM dikurangi total pemakaian BBM" },
-  rekap_ts: { n: "Rekap Timesheet", sub: "Jam kerja, standby, solar, dan liter per jam untuk tiap alat dalam satu bulan" },
+  rekap_ts: { n: "Rekap Timesheet", sub: "Jam kerja, standby, solar, dan liter per jam untuk tiap alat dalam rentang tanggal yang dipilih" },
   rekap: { n: "Rekap Bulanan", sub: "Ringkasan operasional, pengeluaran BBM, pengecoran, dan tagihan per bulan" }
 };
 
@@ -2070,7 +2070,7 @@ function fNum(v) {
 }
 
 var D = {}, cur = "", edit = -1, $ = function(i) { return document.getElementById(i); };
-var today = function() { return new Date().toISOString().slice(0, 10); }, mon = today().slice(0, 7);
+var today = function() { return new Date().toISOString().slice(0, 10); }, mon = today().slice(0, 7), RT1 = today().slice(0, 7) + "-01", RT2 = today();
 var rp = function(n) { return "Rp " + Math.round(fNum(n)).toLocaleString("id-ID"); };
 var rpShort = function(n) {
   var val = fNum(n);
@@ -2579,7 +2579,14 @@ function form() {
   if ($("formTitle")) $("formTitle").textContent = "Tambah catatan baru";
 
   if (V[cur]) {
-    var adaBln = cur === "rekap" || cur === "rekap_ts";
+    if (cur === "rekap_ts") {
+      card.style.display = "block";
+      f.innerHTML = "<label>Dari tanggal<input type='date' id='rt1' value='" + RT1 + "'></label><label>s/d tanggal<input type='date' id='rt2' value='" + RT2 + "'></label>";
+      $("rt1").onchange = function() { RT1 = this.value; draw(); };
+      $("rt2").onchange = function() { RT2 = this.value; draw(); };
+      return;
+    }
+    var adaBln = cur === "rekap";
     card.style.display = adaBln ? "block" : "none";
     f.innerHTML = adaBln ? "<label>Bulan Rekap<input type='month' id='mon' value='" + mon + "'></label>" : "";
     if (adaBln && $("mon")) $("mon").onchange = function() { mon = this.value; draw(); };
@@ -2687,6 +2694,15 @@ function tsPertama(i) {
   }
   return true;
 }
+function tsSolarTotal(rows) {
+  var seen = {}, tot = 0;
+  rows.forEach(function(r) {
+    var k = sTrim(r && r.unit) + "|" + sTrim(r && r.tgl);
+    if (seen[k]) return;
+    seen[k] = 1; tot += tsSolar(r || {});
+  });
+  return tot;
+}
 function tsF(n) { return (Math.round(n * 100) / 100).toLocaleString("id-ID"); }
 
 function fmt(x, v) {
@@ -2765,6 +2781,7 @@ function summary() {
     bT.forEach(function(x) { aT[sTrim(x.unit)] = 1; });
     s = [
       [tsF(bT.reduce(function(a, x) { return a + tsJam(x); }, 0)) + " jam", "Jam kerja bulan ini", 1],
+      [tsF(tsSolarTotal(bT)) + " L", "Solar bulan ini", 0],
       [Object.keys(aT).length + " alat", "Alat aktif bulan ini", 0],
       [r.length + " catatan", "Total catatan", 0]
     ];
@@ -2875,13 +2892,13 @@ function view() {
   if (cur == "rekap_ts") {
     o.h = ["Alat", "Hari kerja", "Jam kerja", "Standby / rusak (jam)", "Solar (L)", "Liter / jam"];
     var ra = {}, tH = 0, tJ = 0, tS = 0, tL = 0;
-    (D.timesheet || []).filter(function(r) { return sSlice(sTrim(r && r.tgl), 0, 7) == mon; }).forEach(function(r) {
+    (D.timesheet || []).filter(function(r) { var t = sTrim(r && r.tgl); return (!RT1 || t >= RT1) && (!RT2 || t <= RT2); }).forEach(function(r) {
       var z = ra[sTrim(r.unit) || "(tanpa alat)"] = ra[sTrim(r.unit) || "(tanpa alat)"] || { d: {}, j: 0, s: 0, l: 0 };
       var jm = tsJam(r);
       if (jm > 0) z.d[sTrim(r.tgl)] = 1;
       z.j += jm; z.s += fNum(r.sb);
     });
-    (D.bbm || []).filter(function(r) { return sSlice(sTrim(r && r.tgl), 0, 7) == mon; }).forEach(function(r) {
+    (D.bbm || []).filter(function(r) { var t = sTrim(r && r.tgl); return (!RT1 || t >= RT1) && (!RT2 || t <= RT2); }).forEach(function(r) {
       var z = ra[sTrim(r.unit)];
       if (z) z.l += fNum(r.ltr);
     });
@@ -2897,6 +2914,7 @@ function view() {
   var F = M[cur].f, dk = DK[cur];
   o.h = F.map(function(x) { return x[1]; });
   if (cur == "timesheet") o.h.splice(7, 0, "Jam kerja", "Solar (L)");
+  var tsSeen = {};
   (D[cur] || []).forEach(function(r, i) {
     if (!r || typeof r !== "object") return;
     var rowDate = dk ? sTrim(r[dk]) : "";
@@ -2907,7 +2925,8 @@ function view() {
     o.x.push(F.map(function(x) { return r[x[0]] === undefined || r[x[0]] === null ? "" : r[x[0]]; }));
     o.r.push(F.map(function(x) { return fmt(x, r[x[0]]); }));
     if (cur == "timesheet") {
-      var jk = tsJam(r), sol = tsPertama(i) ? tsSolar(r) : 0;
+      var kS = sTrim(r.unit) + "|" + sTrim(r.tgl), jk = tsJam(r), sol = tsSeen[kS] ? 0 : tsSolar(r);
+      tsSeen[kS] = 1;
       o.x[o.x.length - 1].splice(7, 0, jk, sol);
       o.r[o.r.length - 1].splice(7, 0, "<b class='mono'>" + tsF(jk) + " jam</b>", sol ? "<span class='mono'>" + tsF(sol) + " L</span>" : "<span style='color:var(--mu)'>-</span>");
     }
@@ -3025,12 +3044,13 @@ function ph() {
   }
   var v = view(), c = !!V[cur], rs = c ? [] : v.i.map(function(i) { return (D[cur] || [])[i] || {}; }),
       q = sTrim($("q") && $("q").value), a = sTrim($("d1") && $("d1").value), b = sTrim($("d2") && $("d2").value), t = c ? "" : tots(rs), m = [],
-      per = (cur == "rekap" || cur == "rekap_ts") ? (mon ? "Bulan " + fd(mon + "-01").replace(/^\d+ /, "") : "") : (c || !DK[cur] ? "" : (a || b ? "Periode " + (a ? fd(a) : "awal") + " s/d " + (b ? fd(b) : "sekarang") : "Semua tanggal"));
+      per = cur == "rekap_ts" ? "Periode " + (RT1 ? fd(RT1) : "awal") + " s/d " + (RT2 ? fd(RT2) : "sekarang") : cur == "rekap" ? (mon ? "Bulan " + fd(mon + "-01").replace(/^\d+ /, "") : "") : (c || !DK[cur] ? "" : (a || b ? "Periode " + (a ? fd(a) : "awal") + " s/d " + (b ? fd(b) : "sekarang") : "Semua tanggal"));
 
   if (!c) {
     m.push(["Filter pencarian", q || "-"]);
     m.push(["Jumlah catatan", rs.length + (cur == "pengecoran" ? " truk mixer" : " catatan")]);
     if (t) m.push([TL[cur], t]);
+    if (cur == "timesheet") m.push(["Total solar", tsF(tsSolarTotal(rs)) + " L"]);
   }
   m.push(["Dicetak tanggal", fd(today())]);
 
@@ -3053,7 +3073,7 @@ function foot(v) {
   else if (cur == "tagihan") t += " · total " + rp(sm("nom"));
   else if (cur == "pembelian_bbm") t += " · total " + id(Math.round(sm("vol") * 100) / 100) + " Liter";
   else if (cur == "bbm") t += " · total " + id(Math.round(sm("ltr") * 100) / 100) + " L";
-  else if (cur == "timesheet") t += " · total jam kerja " + id(Math.round(rs.reduce(function(a, r) { return a + tsJam(r); }, 0) * 100) / 100) + " jam";
+  else if (cur == "timesheet") t += " · total jam kerja " + id(Math.round(rs.reduce(function(a, r) { return a + tsJam(r); }, 0) * 100) / 100) + " jam · total solar " + id(Math.round(tsSolarTotal(rs) * 100) / 100) + " L";
   else if (cur == "service") t += " · total biaya " + rp(sm("hrg"));
   else if (cur == "material" || cur == "keluar") {
     var g = {};
