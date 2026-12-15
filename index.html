@@ -1643,6 +1643,127 @@ body.in-mod table.tbl-mat-alam tbody tr:hover td {
   }
 }
 
+
+/* Rekap Timesheet Per Bulan — tambahan terpisah, tidak mengubah tabel rekap utama */
+.rekap-ts-bulanan {
+  display: none;
+  margin: 18px 0 0;
+}
+body[data-mod="rekap_ts"] .rekap-ts-bulanan {
+  display: block;
+}
+.rekap-ts-title {
+  margin: 0 0 12px;
+  font-size: 16px;
+  font-weight: 800;
+}
+.rekap-ts-month {
+  background: var(--surface);
+  border: 1px solid var(--bd);
+  border-radius: var(--r-md);
+  padding: 14px 16px;
+  margin-bottom: 12px;
+  box-shadow: var(--shadow-xs);
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+.rekap-ts-month h4 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: .04em;
+}
+.rekap-ts-table-wrap {
+  margin-top: 10px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+table.rekap-ts-table {
+  width: 100%;
+  min-width: 660px;
+  border-collapse: collapse;
+}
+.rekap-ts-table th,
+.rekap-ts-table td {
+  padding: 9px 11px;
+  border-bottom: 1px solid var(--bd);
+}
+.rekap-ts-table th:not(:first-child),
+.rekap-ts-table td:not(:first-child) {
+  text-align: right;
+}
+.rekap-ts-table td:first-child {
+  font-weight: 700;
+}
+.rekap-ts-table .rekap-ts-total td {
+  background: var(--ac-soft);
+  border-top: 2px solid var(--ac);
+  border-bottom: 0;
+  color: var(--tx);
+  font-weight: 800;
+}
+@media (max-width: 640px) {
+  body.in-mod .rekap-ts-month {
+    background: #1c1917;
+    border-color: #3f3a36;
+    color: #f5f5f4;
+  }
+  body.in-mod .rekap-ts-month h4 { color: #fff; }
+  body.in-mod .rekap-ts-table td { border-color: #292524; }
+  body.in-mod .rekap-ts-table .rekap-ts-total td {
+    background: rgba(232, 121, 26, .16);
+    color: #fff;
+    border-top-color: var(--ac);
+  }
+  .rekap-ts-title { font-size: 15px; }
+  .rekap-ts-month { padding: 11px 10px; }
+  .rekap-ts-month h4 { font-size: 13px; }
+}
+@media print {
+  #rekapTsBulanan {
+    display: block !important;
+    margin-top: 14px !important;
+  }
+  .rekap-ts-month {
+    background: #fff !important;
+    color: #000 !important;
+    border: 1px solid #ccc !important;
+    box-shadow: none !important;
+    padding: 10px 12px !important;
+    margin-bottom: 10px !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .rekap-ts-month h4 { color: #000 !important; }
+  .rekap-ts-table-wrap { overflow: visible !important; }
+  table.rekap-ts-table {
+    width: 100% !important;
+    min-width: 0 !important;
+    table-layout: fixed;
+  }
+  .rekap-ts-table th,
+  .rekap-ts-table td {
+    padding: 6px 6px !important;
+    font-size: 10px !important;
+    white-space: normal !important;
+    color: #000 !important;
+  }
+  /* Pastikan judul kolom rekap bulanan tetap putih di atas latar gelap saat cetak/PDF. */
+  .rekap-ts-table thead th {
+    background: #292524 !important;
+    color: #fff !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  .rekap-ts-table th:first-child,
+  .rekap-ts-table td:first-child { width: 25%; }
+  .rekap-ts-table .rekap-ts-total td {
+    background: #fdeedd !important;
+    border-top: 2px solid #292524 !important;
+    font-weight: 800 !important;
+  }
+}
+
 </style>
 <style>
 @media screen and (max-width:700px){
@@ -1889,6 +2010,7 @@ body.in-mod table.tbl-mat-alam tbody tr:hover td {
         </div>
 
         <div class="table-wrap"><table id="t"></table></div>
+        <div class="rekap-ts-bulanan" id="rekapTsBulanan" aria-live="polite"></div>
         <div id="rekapMutu" style="display:none;margin:14px 0;break-inside:avoid"></div>
         <div class="panel bbm-scurve-wrap" id="bbmScurvePanel">
           <div class="panel-hd">
@@ -2041,7 +2163,7 @@ var M = {
 var V = {
   stok: { n: "Stok Material", sub: "Perhitungan otomatis sisa stok dari total material masuk dikurangi keluar" },
   stok_bbm: { n: "Stok BBM", sub: "Perhitungan otomatis total pembelian BBM dikurangi total pemakaian BBM" },
-  rekap_ts: { n: "Rekap Timesheet", sub: "Jam kerja, standby, solar, dan liter per jam untuk tiap alat dalam rentang tanggal yang dipilih" },
+  rekap_ts: { n: "Rekap Timesheet", sub: "Jam kerja, standby, solar, dan liter per jam untuk tiap alat dari semua data" },
   rekap: { n: "Rekap Bulanan", sub: "Ringkasan operasional, pengeluaran BBM, pengecoran, dan tagihan per bulan" }
 };
 
@@ -2070,7 +2192,7 @@ function fNum(v) {
 }
 
 var D = {}, cur = "", edit = -1, $ = function(i) { return document.getElementById(i); };
-var today = function() { return new Date().toISOString().slice(0, 10); }, mon = today().slice(0, 7), RT1 = today().slice(0, 7) + "-01", RT2 = today();
+var today = function() { return new Date().toISOString().slice(0, 10); }, mon = today().slice(0, 7);
 var rp = function(n) { return "Rp " + Math.round(fNum(n)).toLocaleString("id-ID"); };
 var rpShort = function(n) {
   var val = fNum(n);
@@ -2579,13 +2701,6 @@ function form() {
   if ($("formTitle")) $("formTitle").textContent = "Tambah catatan baru";
 
   if (V[cur]) {
-    if (cur === "rekap_ts") {
-      card.style.display = "block";
-      f.innerHTML = "<label>Dari tanggal<input type='date' id='rt1' value='" + RT1 + "'></label><label>s/d tanggal<input type='date' id='rt2' value='" + RT2 + "'></label>";
-      $("rt1").onchange = function() { RT1 = this.value; draw(); };
-      $("rt2").onchange = function() { RT2 = this.value; draw(); };
-      return;
-    }
     var adaBln = cur === "rekap";
     card.style.display = adaBln ? "block" : "none";
     f.innerHTML = adaBln ? "<label>Bulan Rekap<input type='month' id='mon' value='" + mon + "'></label>" : "";
@@ -2892,13 +3007,15 @@ function view() {
   if (cur == "rekap_ts") {
     o.h = ["Alat", "Hari kerja", "Jam kerja", "Standby / rusak (jam)", "Solar (L)", "Liter / jam"];
     var ra = {}, tH = 0, tJ = 0, tS = 0, tL = 0;
-    (D.timesheet || []).filter(function(r) { var t = sTrim(r && r.tgl); return (!RT1 || t >= RT1) && (!RT2 || t <= RT2); }).forEach(function(r) {
+    (D.timesheet || []).forEach(function(r) {
+      if (!r || typeof r !== "object") return;
       var z = ra[sTrim(r.unit) || "(tanpa alat)"] = ra[sTrim(r.unit) || "(tanpa alat)"] || { d: {}, j: 0, s: 0, l: 0 };
       var jm = tsJam(r);
       if (jm > 0) z.d[sTrim(r.tgl)] = 1;
       z.j += jm; z.s += fNum(r.sb);
     });
-    (D.bbm || []).filter(function(r) { var t = sTrim(r && r.tgl); return (!RT1 || t >= RT1) && (!RT2 || t <= RT2); }).forEach(function(r) {
+    (D.bbm || []).forEach(function(r) {
+      if (!r || typeof r !== "object") return;
       var z = ra[sTrim(r.unit)];
       if (z) z.l += fNum(r.ltr);
     });
@@ -2960,6 +3077,100 @@ function view() {
   return o;
 }
 
+function renderRekapTimesheetBulanan() {
+  var box = $("rekapTsBulanan");
+  if (!box) return;
+  if (cur !== "rekap_ts") {
+    box.style.display = "none";
+    box.innerHTML = "";
+    return;
+  }
+
+  box.style.display = "block";
+  var perBulan = {};
+
+  function ambilUnit(bulan, unit) {
+    if (!perBulan[bulan]) perBulan[bulan] = {};
+    if (!perBulan[bulan][unit]) {
+      perBulan[bulan][unit] = { hari: {}, jam: 0, standby: 0, solar: 0 };
+    }
+    return perBulan[bulan][unit];
+  }
+
+  function bulanValid(tanggal) {
+    var bulan = sSlice(sTrim(tanggal), 0, 7);
+    return /^\d{4}-(0[1-9]|1[0-2])$/.test(bulan) ? bulan : "";
+  }
+
+  (D.timesheet || []).forEach(function(r) {
+    if (!r || typeof r !== "object") return;
+    var tanggal = sTrim(r.tgl), bulan = bulanValid(tanggal);
+    if (!bulan) return;
+    var unit = sTrim(r.unit) || "(tanpa alat)";
+    var z = ambilUnit(bulan, unit);
+    var jam = tsJam(r);
+    if (jam > 0) z.hari[tanggal] = 1;
+    z.jam += jam;
+    z.standby += fNum(r.sb);
+  });
+
+  (D.bbm || []).forEach(function(r) {
+    if (!r || typeof r !== "object") return;
+    var bulan = bulanValid(r.tgl);
+    if (!bulan) return;
+    var unit = sTrim(r.unit) || "(tanpa alat)";
+    ambilUnit(bulan, unit).solar += fNum(r.ltr);
+  });
+
+  var daftarBulan = Object.keys(perBulan).sort();
+  if (!daftarBulan.length) {
+    box.innerHTML = "<h3 class='rekap-ts-title'>Rekap Timesheet Per Bulan</h3>" +
+      "<div class='em' style='padding:20px 12px'>Belum ada data Timesheet Alat atau Pemakaian BBM untuk direkap per bulan.</div>";
+    return;
+  }
+
+  var html = "<h3 class='rekap-ts-title'>Rekap Timesheet Per Bulan</h3>";
+  daftarBulan.forEach(function(bulan) {
+    var bagian = bulan.split("-"), namaBulan = MN[(+bagian[1] || 1) - 1] || bagian[1];
+    var judulBulan = namaBulan.toUpperCase() + " " + bagian[0];
+    var total = { hari: 0, jam: 0, standby: 0, solar: 0 };
+    var daftarUnit = Object.keys(perBulan[bulan]).sort(function(a, b) {
+      return a.localeCompare(b, "id", { numeric: true });
+    });
+
+    var baris = daftarUnit.map(function(unit) {
+      var z = perBulan[bulan][unit];
+      var hari = Object.keys(z.hari).length;
+      total.hari += hari;
+      total.jam += z.jam;
+      total.standby += z.standby;
+      total.solar += z.solar;
+      var literJam = z.jam > 0 ? tsF(z.solar / z.jam) : "-";
+      return "<tr><td>" + esc(unit) + "</td>" +
+        "<td class='mono'>" + hari.toLocaleString("id-ID") + "</td>" +
+        "<td class='mono'>" + tsF(z.jam) + "</td>" +
+        "<td class='mono'>" + tsF(z.standby) + "</td>" +
+        "<td class='mono'>" + tsF(z.solar) + "</td>" +
+        "<td class='mono'>" + literJam + "</td></tr>";
+    }).join("");
+
+    var totalLiterJam = total.jam > 0 ? tsF(total.solar / total.jam) : "-";
+    html += "<section class='rekap-ts-month'>" +
+      "<h4>" + esc(judulBulan) + "</h4>" +
+      "<div class='table-wrap rekap-ts-table-wrap'><table class='rekap-ts-table'>" +
+      "<thead><tr><th>Alat</th><th>Hari Kerja</th><th>Jam Kerja</th><th>Standby/Rusak (Jam)</th><th>Solar (Liter)</th><th>Liter/Jam</th></tr></thead>" +
+      "<tbody>" + baris +
+      "<tr class='rekap-ts-total'><td>TOTAL BULAN " + esc(judulBulan) + "</td>" +
+      "<td>" + total.hari.toLocaleString("id-ID") + "</td>" +
+      "<td>" + tsF(total.jam) + "</td>" +
+      "<td>" + tsF(total.standby) + "</td>" +
+      "<td>" + tsF(total.solar) + "</td>" +
+      "<td>" + totalLiterJam + "</td></tr>" +
+      "</tbody></table></div></section>";
+  });
+  box.innerHTML = html;
+}
+
 function table() {
   var v = view(), n = v.h.length, c = !!V[cur], theadHtml = "";
   if (cur && M[cur] && M[cur].groupedHeader && M[cur].subHeader) {
@@ -2998,6 +3209,7 @@ function table() {
   foot(v);
   renderBbmSCurve(v);
   ph();
+  renderRekapTimesheetBulanan();
 }
 
 function tots(rs) {
@@ -3044,7 +3256,7 @@ function ph() {
   }
   var v = view(), c = !!V[cur], rs = c ? [] : v.i.map(function(i) { return (D[cur] || [])[i] || {}; }),
       q = sTrim($("q") && $("q").value), a = sTrim($("d1") && $("d1").value), b = sTrim($("d2") && $("d2").value), t = c ? "" : tots(rs), m = [],
-      per = cur == "rekap_ts" ? "Periode " + (RT1 ? fd(RT1) : "awal") + " s/d " + (RT2 ? fd(RT2) : "sekarang") : cur == "rekap" ? (mon ? "Bulan " + fd(mon + "-01").replace(/^\d+ /, "") : "") : (c || !DK[cur] ? "" : (a || b ? "Periode " + (a ? fd(a) : "awal") + " s/d " + (b ? fd(b) : "sekarang") : "Semua tanggal"));
+      per = cur == "rekap_ts" ? "Semua tanggal" : cur == "rekap" ? (mon ? "Bulan " + fd(mon + "-01").replace(/^\d+ /, "") : "") : (c || !DK[cur] ? "" : (a || b ? "Periode " + (a ? fd(a) : "awal") + " s/d " + (b ? fd(b) : "sekarang") : "Semua tanggal"));
 
   if (!c) {
     m.push(["Filter pencarian", q || "-"]);
