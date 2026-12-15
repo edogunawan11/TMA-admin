@@ -2,7 +2,7 @@
 <html lang="id"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>TMA Contraktor — Administrasi Lapangan &amp; Proyek (Sync)</title>
+<title>TMA Contraktor — Administrasi Lapangan &amp; Proyek (Sync v3)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
@@ -803,6 +803,7 @@ main {
   background: var(--surface);
   color: var(--tx);
   transition: all 0.15s ease;
+  text-decoration: none;
 }
 
 .btn:hover {
@@ -819,6 +820,11 @@ main {
 .btn.primary:hover {
   background: var(--ac-hover);
   color: #fff;
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 /* Module Summary Cards */
@@ -886,7 +892,11 @@ label {
   gap: 5px;
 }
 
-input, select {
+label.span-all {
+  grid-column: 1 / -1;
+}
+
+input, select, textarea {
   font: inherit;
   font-size: 13.5px;
   padding: 9px 11px;
@@ -897,11 +907,240 @@ input, select {
   width: 100%;
 }
 
-input:focus, select:focus {
+input:focus, select:focus, textarea:focus {
   outline: none;
   border-color: var(--ac);
   background: #fff;
   box-shadow: 0 0 0 3px var(--ac-soft);
+}
+
+/* Upload Media Controls (Daily Report PDF & Dokumentasi Service) */
+.upload-box {
+  border: 1.5px dashed var(--bd-strong);
+  border-radius: 10px;
+  padding: 10px 12px;
+  background: var(--surface-2);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.upload-box input[type="file"] {
+  border: 0;
+  background: transparent;
+  padding: 2px 0;
+  font-size: 13px;
+}
+
+.upload-meta {
+  font-size: 12px;
+  color: var(--tx-sub);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.photo-preview-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.photo-thumb-item {
+  position: relative;
+  width: 82px;
+  height: 82px;
+  border-radius: 9px;
+  overflow: hidden;
+  border: 1px solid var(--bd-strong);
+  background: #1c1917;
+  flex-shrink: 0;
+}
+
+.photo-thumb-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.photo-thumb-remove {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 0;
+  background: rgba(220, 38, 38, 0.92);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.doc-thumb-strip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.doc-thumb {
+  width: 48px;
+  height: 48px;
+  border-radius: 7px;
+  object-fit: cover;
+  border: 1px solid var(--bd-strong);
+  cursor: zoom-in;
+  background: var(--surface-2);
+}
+
+.btn-xs {
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--bd-strong);
+  background: var(--surface);
+  color: var(--tx);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  text-decoration: none;
+}
+
+.btn-xs:hover {
+  border-color: var(--ac);
+  color: var(--ac);
+}
+
+.btn-xs.primary {
+  background: var(--ac);
+  border-color: var(--ac);
+  color: #fff;
+}
+
+.btn-xs.primary:hover {
+  background: var(--ac-hover);
+  color: #fff;
+}
+
+.pdf-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.srv-helper-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  background: var(--ac-soft);
+  border: 1px solid var(--ac-border);
+  border-radius: 9px;
+  padding: 8px 10px;
+  font-size: 12.5px;
+  color: var(--tx);
+}
+
+.srv-helper-bar select {
+  flex: 1;
+  min-width: 220px;
+  background: #fff;
+}
+
+/* Lightbox Preview Foto */
+.lightbox-bg {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.84);
+  z-index: 120;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+
+.lightbox-bg.open {
+  display: flex;
+}
+
+.lightbox-card {
+  position: relative;
+  max-width: 92vw;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.lightbox-card img {
+  max-width: 100%;
+  max-height: 80vh;
+  border-radius: 10px;
+  background: #111;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+}
+
+.lightbox-cap {
+  color: #e7e5e4;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.lightbox-close {
+  position: absolute;
+  top: -12px;
+  right: -12px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 0;
+  background: var(--ac);
+  color: #fff;
+  font-size: 18px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+/* R2 Config Divider inside Cloud Panel */
+.cloud-sub-divider {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--bd);
+}
+
+.cloud-sub-hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+
+.cloud-sub-hd b {
+  font-size: 13.5px;
+}
+
+.cloud-sub-hd span {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--mu);
 }
 
 /* Filter Bar & Data Table */
@@ -1138,6 +1377,145 @@ td.x { text-align: right; }
 
 .po, .ptot, .sig { display: none; }
 
+/* Print Container Khusus Laporan Dokumentasi Foto Service */
+#printDokService { display: none; }
+.dok-sheet-head {
+  text-align: center;
+  margin-bottom: 10px;
+}
+.dok-sheet-head h1 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  color: #000;
+}
+.dok-sheet-head p {
+  margin: 2px 0 0;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #222;
+}
+.dok-sheet-meta {
+  text-align: right;
+  margin-bottom: 8px;
+  line-height: 1.3;
+}
+.dok-sheet-meta b {
+  display: block;
+  font-size: 13px;
+  font-weight: 800;
+  color: #000;
+}
+.dok-sheet-meta span {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #111;
+}
+.dok-photo-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.dok-photo-cell {
+  border: 1px solid #d6d3d1;
+  background: #f5f5f4;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.dok-photo-cell img {
+  width: 100%;
+  height: 255px;
+  object-fit: cover;
+  display: block;
+}
+.dok-photo-cell.wide {
+  grid-column: 1 / -1;
+}
+.dok-photo-cell.wide img {
+  height: 310px;
+}
+.dok-photo-grid.count-1 .dok-photo-cell {
+  grid-column: 1 / -1;
+}
+.dok-photo-grid.count-1 .dok-photo-cell img {
+  height: 460px;
+  object-fit: contain;
+}
+.dok-photo-grid.count-4 .dok-photo-cell img {
+  height: 245px;
+}
+.dok-sheet-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 20px;
+  margin-top: 10px;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+.dok-sheet-sigs {
+  display: flex;
+  gap: 34px;
+  flex: 1;
+}
+.dok-sig-col {
+  min-width: 125px;
+}
+.dok-sig-col span {
+  display: block;
+  font-size: 11px;
+  color: #111;
+}
+.dok-sig-col i {
+  display: block;
+  height: 62px;
+}
+.dok-sig-col b {
+  display: inline-block;
+  min-width: 115px;
+  border-bottom: 1.5px solid #000;
+  padding-bottom: 2px;
+  font-size: 12px;
+  color: #000;
+}
+.dok-sheet-list {
+  width: 44%;
+  font-size: 11.5px;
+  color: #000;
+}
+.dok-sheet-list h4 {
+  margin: 0 0 6px;
+  font-size: 12.5px;
+  font-weight: 800;
+  text-align: center;
+  letter-spacing: 0.03em;
+}
+.dok-sheet-list ol {
+  margin: 0;
+  padding-left: 18px;
+}
+.dok-sheet-list li {
+  margin-bottom: 3px;
+  line-height: 1.35;
+}
+
+@media print {
+  body.printing-dok-service .app,
+  body.printing-dok-service #toast,
+  body.printing-dok-service #imgLightbox {
+    display: none !important;
+  }
+  body.printing-dok-service #printDokService {
+    display: block !important;
+    background: #fff !important;
+    color: #000 !important;
+  }
+}
+
 /* Responsive Breakpoints (Mobile View like Desain-v3) */
 @media (max-width: 960px) {
   aside.sidebar { display: none; }
@@ -1180,12 +1558,39 @@ td.x { text-align: right; }
   body.in-mod .scard b { color: #fff; }
   body.in-mod label { color: #a8a29e; }
   body.in-mod input,
-  body.in-mod select {
+  body.in-mod select,
+  body.in-mod textarea {
     background: #262220;
     border-color: #3f3a36;
     color: #fff;
     font-size: 16px;
     padding: 11px 12px;
+  }
+  body.in-mod .upload-box {
+    background: #262220;
+    border-color: #57534e;
+  }
+  body.in-mod .upload-meta {
+    color: #d6d3d1;
+  }
+  body.in-mod .srv-helper-bar {
+    background: rgba(232, 121, 26, 0.14);
+    border-color: rgba(232, 121, 26, 0.4);
+    color: #f5f5f4;
+  }
+  body.in-mod .srv-helper-bar select {
+    background: #1c1917;
+    color: #fff;
+  }
+  body.in-mod .btn-xs {
+    background: #262220;
+    border-color: #3f3a36;
+    color: #e7e5e4;
+  }
+  body.in-mod .btn-xs.primary {
+    background: var(--ac);
+    border-color: var(--ac);
+    color: #fff;
   }
   body.in-mod th {
     background: #262220;
@@ -1643,7 +2048,6 @@ body.in-mod table.tbl-mat-alam tbody tr:hover td {
   }
 }
 
-
 /* Rekap Timesheet Per Bulan — tambahan terpisah, tidak mengubah tabel rekap utama */
 .rekap-ts-bulanan {
   display: none;
@@ -1748,7 +2152,6 @@ table.rekap-ts-table {
     white-space: normal !important;
     color: #000 !important;
   }
-  /* Pastikan judul kolom rekap bulanan tetap putih di atas latar gelap saat cetak/PDF. */
   .rekap-ts-table thead th {
     background: #292524 !important;
     color: #fff !important;
@@ -1907,6 +2310,8 @@ table.rekap-ts-table {
               <button class="qbtn primary" onclick="go('pengecoran')">+ Pengecoran</button>
               <button class="qbtn" onclick="go('bbm')">+ BBM</button>
               <button class="qbtn" onclick="go('tagihan')">+ Tagihan</button>
+              <button class="qbtn" onclick="go('daily_report')">+ Daily Report</button>
+              <button class="qbtn" onclick="go('dok_service')">+ Dok. Service</button>
             </div>
           </div>
           <div class="hero-stats" id="heroStats"></div>
@@ -1923,6 +2328,18 @@ table.rekap-ts-table {
             <input type="url" id="gasUrlInput" placeholder="Tempel URL Web App Google Apps Script di sini (https://script.google.com/macros/s/.../exec)" style="flex:1;min-width:240px">
             <button class="btn primary" type="button" id="saveGasUrlBtn">Simpan &amp; Sinkronkan</button>
             <button class="btn" type="button" id="clearGasUrlBtn">Putuskan</button>
+          </div>
+          <div class="cloud-sub-divider" id="r2ConfigRow">
+            <div class="cloud-sub-hd">
+              <b>☁️ Penyimpanan Media R2 (Upload PDF Daily Report &amp; Foto Service)</b>
+              <span id="r2StatusLabel">Mengecek koneksi R2...</span>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+              <input type="url" id="r2UrlInput" placeholder="URL Worker Cloudflare R2 (https://tma-media.edogunawan2000.workers.dev)" style="flex:1;min-width:240px">
+              <button class="btn primary" type="button" id="saveR2UrlBtn">Simpan R2</button>
+              <button class="btn" type="button" id="r2PassBtn">🔑 Password R2</button>
+              <button class="btn" type="button" id="testR2Btn">✓ Tes Koneksi</button>
+            </div>
           </div>
         </div>
 
@@ -2068,13 +2485,27 @@ table.rekap-ts-table {
       <button onclick="toggleSheet();go('tagihan')">🧾 Tagihan</button>
       <button onclick="toggleSheet();go('inventaris')">🏗️ Inventaris</button>
       <button onclick="toggleSheet();go('service')">🔧 Service Alat</button>
+      <button onclick="toggleSheet();go('dok_service')">📷 Dok. Service</button>
       <button onclick="toggleSheet();go('supplier')">👥 Supplier</button>
+      <button onclick="toggleSheet();go('daily_report')">📑 Daily Report</button>
       <button onclick="toggleSheet();go('stok')">📦 Stok Material</button>
       <button onclick="toggleSheet();go('rekap')">📊 Rekap Bulanan</button>
       <button onclick="toggleSheet();go('rekap_ts')">🧮 Rekap Timesheet</button>
     </div>
   </div>
 </div>
+
+<!-- Lightbox Foto -->
+<div class="lightbox-bg" id="imgLightbox" onclick="if(event.target===this)closeLightbox()">
+  <div class="lightbox-card">
+    <button class="lightbox-close" type="button" onclick="closeLightbox()" title="Tutup">×</button>
+    <img id="lightboxImg" alt="Preview Foto">
+    <div class="lightbox-cap" id="lightboxCap"></div>
+  </div>
+</div>
+
+<!-- Area Cetak Khusus 1 Kejadian Dokumentasi Service -->
+<div id="printDokService" aria-hidden="true"></div>
 
 <div id="toast"></div>
 
@@ -2153,10 +2584,22 @@ var M = {
     num: true,
     f: [["tgl", "Tanggal service", "date"], ["nama", "Kendaraan/alat", "pick", "inventaris"], ["tindakan", "Tindakan service", "textarea"], ["jenis", "Jenis", "select", ["", "Perbaikan", "Penggantian"]], ["hrg", "Biaya (Rp)", "number"], ["bengkel", "Bengkel / Mekanik", "text"], ["ket", "Keterangan", "text"]]
   },
+  dok_service: {
+    n: "Dokumentasi Service",
+    sub: "Foto dokumentasi perbaikan alat (Daftar Service otomatis diambil dari menu Service) & cetak laporan foto",
+    num: true,
+    f: [["tgl", "Tanggal service", "date"], ["nama", "Kendaraan/alat", "pick_service_unit"], ["tindakan", "Daftar Service", "textarea"], ["fotos", "Foto dokumentasi", "r2_photos"]]
+  },
   supplier: {
     n: "Supplier",
     sub: "Daftar rekanan dan kontak supplier material proyek",
     f: [["nama", "Nama supplier", "text"], ["kontak", "Kontak / telepon", "text"]]
+  },
+  daily_report: {
+    n: "Daily Report",
+    sub: "Arsip file PDF Daily Report harian dari Excel agar mudah dilihat dan diunduh tim",
+    num: true,
+    f: [["tgl", "Tanggal Daily Report", "date"], ["ket", "Keterangan / Judul", "text"], ["fileUrl", "File PDF", "r2_pdf"]]
   }
 };
 
@@ -2167,7 +2610,7 @@ var V = {
   rekap: { n: "Rekap Bulanan", sub: "Ringkasan operasional, pengeluaran BBM, pengecoran, dan tagihan per bulan" }
 };
 
-var DK = { material: "tgl", material_alam: "tgl", keluar: "tgl", pengecoran: "tgl", service: "tgl", pembelian_bbm: "tgl", bbm: "tgl", timesheet: "tgl", tagihan: "tempo" };
+var DK = { material: "tgl", material_alam: "tgl", keluar: "tgl", pengecoran: "tgl", service: "tgl", dok_service: "tgl", pembelian_bbm: "tgl", bbm: "tgl", timesheet: "tgl", tagihan: "tempo", daily_report: "tgl" };
 var OPT = { tindakan: 1, jenis: 1, bengkel: 1, sj: 1, sup: 1, ket: 1, op: 1, km: 1, lok: 1, kontak: 1, plat: 1, armada: 1 };
 
 function sStr(v) {
@@ -2432,14 +2875,30 @@ function names(src) {
   return Object.keys(u).sort(function(a, b) { return a.localeCompare(b); });
 }
 
+function serviceUnitNames() {
+  var u = {};
+  (D.inventaris || []).concat(D.service || []).forEach(function(r) {
+    var n = sTrim(r && r.nama);
+    if (n) u[n] = 1;
+  });
+  return Object.keys(u).sort(function(a, b) { return a.localeCompare(b); });
+}
+
 var HARI = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
 var MN = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
-var TL = { material_alam: "Total ritasi", pengecoran: "Total volume", tagihan: "Total tagihan", bbm: "Total BBM", timesheet: "Total jam kerja", service: "Total biaya", material: "Total jumlah", keluar: "Total jumlah", inventaris: "Total jumlah" };
+var BLN_SHORT = ["JAN", "FEB", "MAR", "APR", "MEI", "JUN", "JUL", "AGU", "SEP", "OKT", "NOV", "DES"];
+var TL = { material_alam: "Total ritasi", pengecoran: "Total volume", tagihan: "Total tagihan", bbm: "Total BBM", timesheet: "Total jam kerja", service: "Total biaya", material: "Total jumlah", keluar: "Total jumlah", inventaris: "Total jumlah", daily_report: "Total laporan", dok_service: "Total dokumentasi" };
 
 function fd(s) {
   var p = sStr(s).split("-");
   if (p.length < 3) return sStr(s);
   return (+p[2] || 0) + " " + (MN[(+p[1] || 1) - 1] || "") + " " + (p[0] || "");
+}
+
+function fdShortUpper(s) {
+  var p = sStr(s).split("-");
+  if (p.length < 3) return sStr(s).toUpperCase();
+  return (+p[2] || 0) + " " + (BLN_SHORT[(+p[1] || 1) - 1] || "") + " " + (p[0] || "");
 }
 
 function initTopDate() {
@@ -2453,8 +2912,8 @@ function initTopDate() {
 var SB_GROUPS = [
   ["", [["", "🏠", "Beranda"]]],
   ["Pencatatan", [["material", "📥", "Material Masuk"], ["keluar", "📤", "Material Keluar"], ["material_alam", "⛰️", "Material Alam"], ["pengecoran", "🚚", "Pengecoran"], ["pembelian_bbm", "🛒", "Pembelian BBM"], ["bbm", "⛽", "Pemakaian BBM"], ["timesheet", "⏱️", "Timesheet Alat"]]],
-  ["Keuangan dan Aset", [["tagihan", "🧾", "Tagihan"], ["inventaris", "🏗️", "Inventaris"], ["service", "🔧", "Service"], ["supplier", "👥", "Supplier"]]],
-  ["Laporan", [["stok", "📦", "Stok Material"], ["stok_bbm", "🛢️", "Stok BBM"], ["rekap", "📊", "Rekap Bulanan"], ["rekap_ts", "🧮", "Rekap Timesheet"]]]
+  ["Keuangan dan Aset", [["tagihan", "🧾", "Tagihan"], ["inventaris", "🏗️", "Inventaris"], ["service", "🔧", "Service"], ["dok_service", "📷", "Dok. Service"], ["supplier", "👥", "Supplier"]]],
+  ["Laporan", [["daily_report", "📑", "Daily Report"], ["stok", "📦", "Stok Material"], ["stok_bbm", "🛢️", "Stok BBM"], ["rekap", "📊", "Rekap Bulanan"], ["rekap_ts", "🧮", "Rekap Timesheet"]]]
 ];
 
 function renderSidebar() {
@@ -2643,6 +3102,12 @@ function home() {
   (D.bbm || []).slice(-2).forEach(function(r) {
     acts.push({ t: "BBM " + sStr(r && r.unit), s: fNum(r && r.ltr) + " L" + (sTrim(r && r.op) ? " · " + sTrim(r.op) : ""), d: sTrim(r && r.tgl) });
   });
+  (D.daily_report || []).slice(-2).forEach(function(r) {
+    acts.push({ t: "Daily Report PDF", s: sTrim(r && r.ket) || sTrim(r && r.fileName) || "Laporan Harian", d: sTrim(r && r.tgl) });
+  });
+  (D.dok_service || []).slice(-2).forEach(function(r) {
+    acts.push({ t: "Dok. Service " + sStr(r && r.nama), s: (Array.isArray(r && r.fotos) ? r.fotos.length : 0) + " foto dokumentasi", d: sTrim(r && r.tgl) });
+  });
   acts.sort(function(a, b) { return sStr(b.d).localeCompare(sStr(a.d)); });
   if ($("actList")) {
     $("actList").innerHTML = !acts.length
@@ -2656,6 +3121,8 @@ function home() {
     var bbmBeliVol = (D.pembelian_bbm || []).reduce(function(a, r) { return a + fNum(r && r.vol); }, 0);
     var bbmSisaVol = bbmBeliVol - (D.bbm || []).reduce(function(a, r) { return a + fNum(r && r.ltr); }, 0);
     var tiles = [
+      ["daily_report", "📑", "Daily Report", ((D.daily_report || []).length) + " PDF"],
+      ["dok_service", "📷", "Dok. Service", ((D.dok_service || []).length) + " laporan"],
       ["material", "📥", "Material Masuk", ((D.material || []).length) + " catatan"],
       ["keluar", "📤", "Material Keluar", ((D.keluar || []).length) + " catatan"],
       ["material_alam", "⛰️", "Material Alam", ((D.material_alam || []).length) + " ritasi"],
@@ -2694,10 +3161,406 @@ function go(k) {
   window.scrollTo(0, 0);
 }
 
+/* ===== Media Upload & R2 Worker Helpers ===== */
+var DEFAULT_R2_URL = "https://tma-media.edogunawan2000.workers.dev";
+var R2_URL_KEY = "tmaR2WorkerUrl";
+var R2_PASS_KEY = "tmaR2Pass";
+var draftPdfMeta = null;
+var pendingPdfFile = null;
+var draftDokPhotos = [];
+var pendingDokFiles = [];
+var pendingDeleteR2Keys = [];
+var isUploadingMedia = false;
+
+function getR2Url() {
+  try {
+    var saved = sTrim(localStorage.getItem(R2_URL_KEY));
+    return (saved || DEFAULT_R2_URL).replace(/\/+$/, "");
+  } catch (e) {
+    return DEFAULT_R2_URL;
+  }
+}
+
+function setR2Url(u) {
+  try {
+    var clean = sTrim(u).replace(/\/+$/, "");
+    if (clean) localStorage.setItem(R2_URL_KEY, clean);
+    else localStorage.removeItem(R2_URL_KEY);
+  } catch (e) {}
+}
+
+function getR2Pass() {
+  try {
+    return sTrim(localStorage.getItem(R2_PASS_KEY));
+  } catch (e) {
+    return "";
+  }
+}
+
+function setR2Pass(p) {
+  try {
+    var clean = sTrim(p);
+    if (clean) localStorage.setItem(R2_PASS_KEY, clean);
+    else localStorage.removeItem(R2_PASS_KEY);
+  } catch (e) {}
+}
+
+function setR2Status(text, tone) {
+  var el = $("r2StatusLabel");
+  if (!el) return;
+  el.textContent = sStr(text);
+  el.style.color = tone === "err" ? "var(--red)" : tone === "ok" ? "var(--green)" : tone === "busy" ? "var(--amber)" : "var(--mu)";
+}
+
+function checkR2Health(silent) {
+  var base = getR2Url();
+  if ($("r2UrlInput") && document.activeElement !== $("r2UrlInput")) {
+    $("r2UrlInput").value = base;
+  }
+  if (!base) {
+    setR2Status("⚠️ URL R2 belum diisi", "err");
+    return;
+  }
+  setR2Status("⏳ Mengecek R2...", "busy");
+  fetch(base + "/health", { method: "GET", cache: "no-store" })
+    .then(function(r) { return r.json(); })
+    .then(function(j) {
+      if (j && j.ok && j.hasBucket && j.hasPass) {
+        var hasLocalPass = !!getR2Pass();
+        setR2Status(hasLocalPass ? "✅ R2 & Password siap" : "☁️ R2 aktif (isi Password R2 untuk upload)", hasLocalPass ? "ok" : "");
+        if (!silent) toast(hasLocalPass ? "Koneksi Cloudflare R2 siap!" : "R2 aktif. Klik 🔑 Password R2 untuk simpan password upload.");
+      } else {
+        setR2Status("⚠️ R2 belum lengkap (" + (j && !j.hasPass ? "ADMIN_PASS belum diset" : "cek Worker") + ")", "err");
+        if (!silent) toast("Worker R2 terhubung tapi konfigurasi belum lengkap.", 1);
+      }
+    })
+    .catch(function() {
+      setR2Status("⚠️ R2 tidak terjangkau", "err");
+      if (!silent) toast("Tidak bisa menghubungi Worker R2.", 1);
+    });
+}
+
+function ensureR2PassInteractive() {
+  var p = getR2Pass();
+  if (p) return p;
+  var entered = prompt("Masukkan Password Admin R2 (sama dengan ADMIN_PASS di Cloudflare Worker):");
+  if (entered === null) return "";
+  entered = sTrim(entered);
+  if (entered) setR2Pass(entered);
+  return entered;
+}
+
+function compressImageFile(file) {
+  return new Promise(function(resolve) {
+    if (!file || !/^image\//i.test(file.type) || file.size <= 180 * 1024) {
+      resolve({ blob: file, name: (file && file.name) || "foto.jpg", type: (file && file.type) || "image/jpeg" });
+      return;
+    }
+    var reader = new FileReader();
+    reader.onerror = function() {
+      resolve({ blob: file, name: file.name, type: file.type || "image/jpeg" });
+    };
+    reader.onload = function(ev) {
+      var img = new Image();
+      img.onerror = function() {
+        resolve({ blob: file, name: file.name, type: file.type || "image/jpeg" });
+      };
+      img.onload = function() {
+        try {
+          var MAX_SIDE = 1400;
+          var w = img.naturalWidth || img.width;
+          var h = img.naturalHeight || img.height;
+          if (!w || !h) {
+            resolve({ blob: file, name: file.name, type: file.type || "image/jpeg" });
+            return;
+          }
+          var scale = Math.min(1, MAX_SIDE / Math.max(w, h));
+          var tw = Math.max(1, Math.round(w * scale));
+          var th = Math.max(1, Math.round(h * scale));
+          var cv = document.createElement("canvas");
+          cv.width = tw;
+          cv.height = th;
+          var ctx = cv.getContext("2d");
+          ctx.drawImage(img, 0, 0, tw, th);
+          cv.toBlob(function(blob) {
+            if (!blob || blob.size >= file.size) {
+              resolve({ blob: file, name: file.name, type: file.type || "image/jpeg" });
+              return;
+            }
+            var jpgName = file.name.replace(/\.[^.]+$/, "") + ".jpg";
+            resolve({ blob: blob, name: jpgName, type: "image/jpeg" });
+          }, "image/jpeg", 0.82);
+        } catch (err) {
+          resolve({ blob: file, name: file.name, type: file.type || "image/jpeg" });
+        }
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function uploadToR2(blobOrFile, folder, fileName, contentType) {
+  var base = getR2Url();
+  var pass = ensureR2PassInteractive();
+  if (!pass) {
+    return Promise.reject(new Error("Password R2 belum diisi."));
+  }
+  var endpoint = base + "/upload?folder=" + encodeURIComponent(folder) + "&name=" + encodeURIComponent(fileName || "file");
+  return fetch(endpoint, {
+    method: "POST",
+    headers: {
+      "X-Admin-Pass": pass,
+      "Content-Type": contentType || blobOrFile.type || "application/octet-stream"
+    },
+    body: blobOrFile
+  })
+    .then(function(res) {
+      return res.json().then(function(json) {
+        if (!res.ok || !json || !json.ok) {
+          if (res.status === 401) setR2Pass("");
+          throw new Error((json && json.error) || ("Upload gagal (" + res.status + ")"));
+        }
+        return json;
+      });
+    });
+}
+
+function deleteFromR2(key) {
+  var base = getR2Url();
+  var pass = getR2Pass();
+  if (!base || !pass || !key) return;
+  fetch(base + "/file/" + encodeURI(key), {
+    method: "DELETE",
+    headers: { "X-Admin-Pass": pass }
+  }).catch(function() {});
+}
+
+function resolveMediaUrl(u) {
+  var s = sTrim(u);
+  if (!s) return "";
+  if (/^https?:\/\//i.test(s) || /^data:/i.test(s) || /^blob:/i.test(s)) return s;
+  return getR2Url() + (s.charAt(0) === "/" ? "" : "/file/") + s;
+}
+
+function openLightbox(src, caption) {
+  var bg = $("imgLightbox"), img = $("lightboxImg"), cap = $("lightboxCap");
+  if (!bg || !img) return;
+  img.src = src;
+  if (cap) cap.textContent = sStr(caption || "");
+  bg.classList.add("open");
+}
+
+function closeLightbox() {
+  var bg = $("imgLightbox"), img = $("lightboxImg");
+  if (bg) bg.classList.remove("open");
+  if (img) img.src = "";
+}
+
+function renderPdfDraftInfo() {
+  var el = $("pdfUploadMeta");
+  if (!el) return;
+  if (pendingPdfFile) {
+    el.innerHTML = "<span>📄 Siap diupload: <b>" + esc(pendingPdfFile.name) + "</b> (" + fmtBytes(pendingPdfFile.size) + ")</span>";
+    return;
+  }
+  if (draftPdfMeta && draftPdfMeta.fileUrl) {
+    el.innerHTML = "<span>✅ PDF tersimpan: <b>" + esc(draftPdfMeta.fileName || "Daily Report.pdf") + "</b>" +
+      (draftPdfMeta.fileSize ? " (" + fmtBytes(draftPdfMeta.fileSize) + ")" : "") +
+      "</span><a class='btn-xs' href='" + esc(resolveMediaUrl(draftPdfMeta.fileUrl)) + "' target='_blank' rel='noopener'>👁️ Lihat</a>";
+    return;
+  }
+  el.textContent = "Pilih file PDF Daily Report hasil export Excel (maks. < 50 MB).";
+}
+
+function renderDokPhotosPreview() {
+  var grid = $("dokPhotoPreview");
+  var info = $("dokPhotoMeta");
+  if (!grid) return;
+  var items = [];
+  draftDokPhotos.forEach(function(p, idx) {
+    items.push(
+      "<div class='photo-thumb-item'>" +
+        "<img src='" + esc(resolveMediaUrl(p.url)) + "' alt='Foto tersimpan' onclick=\"openLightbox('" + esc(resolveMediaUrl(p.url)) + "', 'Foto tersimpan')\">" +
+        "<button type='button' class='photo-thumb-remove' onclick='removeDraftDokPhoto(" + idx + ")' title='Hapus foto ini'>×</button>" +
+      "</div>"
+    );
+  });
+  pendingDokFiles.forEach(function(f, idx) {
+    var objUrl = URL.createObjectURL(f);
+    items.push(
+      "<div class='photo-thumb-item' style='border-color:var(--ac)'>" +
+        "<img src='" + objUrl + "' alt='Foto baru' onload=\"setTimeout(function(){URL.revokeObjectURL('" + objUrl + "')},2000)\">" +
+        "<button type='button' class='photo-thumb-remove' onclick='removePendingDokPhoto(" + idx + ")' title='Batalkan foto ini'>×</button>" +
+      "</div>"
+    );
+  });
+  grid.innerHTML = items.join("");
+  if (info) {
+    info.textContent = "Tersimpan: " + draftDokPhotos.length + " foto · Antrean upload baru: " + pendingDokFiles.length + " foto (otomatis dikompres sebelum kirim)";
+  }
+}
+
+function removeDraftDokPhoto(idx) {
+  var removed = draftDokPhotos.splice(idx, 1)[0];
+  if (removed && removed.key) pendingDeleteR2Keys.push(removed.key);
+  renderDokPhotosPreview();
+}
+
+function removePendingDokPhoto(idx) {
+  pendingDokFiles.splice(idx, 1);
+  renderDokPhotosPreview();
+}
+
+function formatTindakanLines(raw) {
+  return sStr(raw)
+    .split(/[;\n]/)
+    .map(function(x) { return x.trim(); })
+    .filter(Boolean);
+}
+
+function getServiceCandidates(unitName, targetDate) {
+  var uLower = sTrim(unitName).toLowerCase();
+  var list = (D.service || []).map(function(r, idx) {
+    return { idx: idx, r: r };
+  });
+  if (uLower) {
+    list = list.filter(function(it) {
+      return sTrim(it.r && it.r.nama).toLowerCase() === uLower;
+    });
+  }
+  var tMs = parseIsoDayMs(targetDate);
+  list.sort(function(a, b) {
+    var da = sTrim(a.r && a.r.tgl), db = sTrim(b.r && b.r.tgl);
+    if (tMs !== null) {
+      var ma = parseIsoDayMs(da), mb = parseIsoDayMs(db);
+      var diffA = ma !== null ? Math.abs(ma - tMs) : 9e12;
+      var diffB = mb !== null ? Math.abs(mb - tMs) : 9e12;
+      if (diffA !== diffB) return diffA - diffB;
+    }
+    return db.localeCompare(da);
+  });
+  return list;
+}
+
+function refreshServiceHistoryPicker(autoFillIfExact) {
+  var f = $("f");
+  if (!f || cur !== "dok_service") return;
+  var sel = $("srvHistoryPick");
+  var unitEl = f.elements.nama;
+  var tglEl = f.elements.tgl;
+  var tdEl = f.elements.tindakan;
+  var unitVal = sTrim(unitEl && unitEl.value);
+  var tglVal = sTrim(tglEl && tglEl.value);
+  var list = getServiceCandidates(unitVal, tglVal);
+
+  if (sel) {
+    if (!list.length) {
+      sel.innerHTML = "<option value=''>- Belum ada riwayat Service" + (unitVal ? " untuk " + esc(unitVal) : "") + " -</option>";
+    } else {
+      sel.innerHTML = "<option value=''>- Pilih dari riwayat Service (" + list.length + " ditemukan) -</option>" +
+        list.map(function(it) {
+          var r = it.r || {};
+          var preview = formatTindakanLines(r.tindakan).slice(0, 2).join("; ");
+          var lbl = fd(r.tgl) + " · " + sTrim(r.nama) + (r.bengkel ? " (" + sTrim(r.bengkel) + ")" : "") + (preview ? " — " + preview : "");
+          return "<option value='" + it.idx + "'>" + esc(lbl) + "</option>";
+        }).join("");
+    }
+  }
+
+  if (autoFillIfExact && unitVal && tglVal && tdEl && !tdEl.dataset.manualEdit) {
+    var exact = list.filter(function(it) { return sTrim(it.r && it.r.tgl) === tglVal; });
+    if (exact.length) {
+      var lines = [];
+      exact.forEach(function(it) {
+        formatTindakanLines(it.r && it.r.tindakan).forEach(function(ln) {
+          if (lines.indexOf(ln) < 0) lines.push(ln);
+        });
+      });
+      if (lines.length) {
+        tdEl.value = lines.join("\n");
+        if (sel) sel.value = String(exact[0].idx);
+      }
+    }
+  }
+}
+
+function printDokServiceByIndex(origIdx) {
+  var r = (D.dok_service || [])[origIdx];
+  if (!r) return;
+  var box = $("printDokService");
+  if (!box) return;
+
+  var fotos = Array.isArray(r.fotos) ? r.fotos : [];
+  var count = fotos.length;
+  var gridCls = "dok-photo-grid" + (count === 1 ? " count-1" : count === 4 ? " count-4" : "");
+  var photosHtml = fotos.map(function(p, idx) {
+    var isWide = (count === 3 && idx === 2) || (count > 4 && count % 2 === 1 && idx === count - 1);
+    return "<div class='dok-photo-cell" + (isWide ? " wide" : "") + "'><img src='" + esc(resolveMediaUrl(p.url)) + "' alt='Foto Service'></div>";
+  }).join("");
+  if (!fotos.length) {
+    photosHtml = "<div class='dok-photo-cell wide' style='height:240px;color:#666;font-weight:600'>Belum ada foto dokumentasi terlampir</div>";
+  }
+
+  var items = formatTindakanLines(r.tindakan);
+  var listHtml = items.length
+    ? "<ol>" + items.map(function(x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ol>"
+    : "<ol><li>-</li></ol>";
+
+  box.innerHTML =
+    "<div class='dok-sheet-head'>" +
+      "<h1>PEKERJAAN PERBAIKAN/SERVICE</h1>" +
+      "<p>PERALATAN/INVENTARIS PROYEK</p>" +
+    "</div>" +
+    "<div class='dok-sheet-meta'>" +
+      "<b>" + esc(sTrim(r.nama).toUpperCase() || "-") + "</b>" +
+      "<span>SERVICE , " + esc(fdShortUpper(r.tgl)) + "</span>" +
+    "</div>" +
+    "<div class='" + gridCls + "'>" + photosHtml + "</div>" +
+    "<div class='dok-sheet-foot'>" +
+      "<div class='dok-sheet-sigs'>" +
+        "<div class='dok-sig-col'><span>Di Buat Oleh</span><i></i><b>Edo Gunawan</b></div>" +
+        "<div class='dok-sig-col'><span>Di Ketahui Oleh</span><i></i><b>M. Hafiz Irf.</b></div>" +
+      "</div>" +
+      "<div class='dok-sheet-list'>" +
+        "<h4>DAFTAR SERVICE</h4>" +
+        listHtml +
+      "</div>" +
+    "</div>";
+
+  var imgs = Array.prototype.slice.call(box.querySelectorAll("img"));
+  var waitImgs = Promise.all(imgs.map(function(im) {
+    if (im.complete) return Promise.resolve();
+    return new Promise(function(res) {
+      var done = false;
+      var fin = function() { if (!done) { done = true; res(); } };
+      im.onload = fin;
+      im.onerror = fin;
+      setTimeout(fin, 4000);
+    });
+  }));
+
+  waitImgs.then(function() {
+    document.body.classList.add("printing-dok-service");
+    setTimeout(function() {
+      window.print();
+    }, 80);
+  });
+}
+
+window.addEventListener("afterprint", function() {
+  document.body.classList.remove("printing-dok-service");
+});
+
 function form() {
   if (!cur) return;
   var f = $("f"), card = $("formCard"), h = "";
   edit = -1;
+  draftPdfMeta = null;
+  pendingPdfFile = null;
+  draftDokPhotos = [];
+  pendingDokFiles = [];
+  pendingDeleteR2Keys = [];
   if ($("formTitle")) $("formTitle").textContent = "Tambah catatan baru";
 
   if (V[cur]) {
@@ -2712,10 +3575,38 @@ function form() {
   M[cur].f.forEach(function(x) {
     var nl = x[0] == "nama" && (cur == "material" || cur == "keluar" || cur == "service");
     var op = OPT[x[0]];
-    h += "<label>" + x[1] + (op ? " (opsional)" : "");
+    if (x[2] == "r2_pdf") {
+      h += "<label class='span-all'>" + x[1] +
+        "<div class='upload-box'>" +
+          "<input type='file' id='pdfFileInput' accept='application/pdf,.pdf'>" +
+          "<div class='upload-meta' id='pdfUploadMeta'>Pilih file PDF Daily Report hasil export Excel (maks. &lt; 50 MB).</div>" +
+        "</div></label>";
+      return;
+    }
+    if (x[2] == "r2_photos") {
+      h += "<label class='span-all'>" + x[1] +
+        "<div class='upload-box'>" +
+          "<input type='file' id='dokPhotoInput' accept='image/*' multiple>" +
+          "<div class='upload-meta' id='dokPhotoMeta'>Bisa pilih beberapa foto sekaligus (otomatis dikompres sebelum upload).</div>" +
+          "<div class='photo-preview-grid' id='dokPhotoPreview'></div>" +
+        "</div></label>";
+      return;
+    }
+
+    if (cur == "dok_service" && x[0] == "tindakan") {
+      h += "<div class='srv-helper-bar' style='grid-column:1/-1'>" +
+        "<span>🔗 <b>Ambil otomatis dari Riwayat Service:</b></span>" +
+        "<select id='srvHistoryPick'><option value=''>- Pilih catatan Service -</option></select>" +
+      "</div>";
+    }
+
+    h += "<label" + (x[2] == "textarea" ? " class='span-all'" : "") + ">" + x[1] + (op ? " (opsional)" : "");
     if (x[2] == "pick") {
       var ops = names(x[3]);
       h += "<select name='" + x[0] + "'><option value=''>" + (ops.length ? "- pilih -" : "- daftar masih kosong -") + "</option>" + ops.map(function(o) { return "<option value=\"" + esc(o) + "\">" + esc(o) + "</option>"; }).join("") + "</select>";
+    } else if (x[2] == "pick_service_unit") {
+      var sops = serviceUnitNames();
+      h += "<select name='" + x[0] + "'><option value=''>" + (sops.length ? "- pilih alat -" : "- daftar alat kosong -") + "</option>" + sops.map(function(o) { return "<option value=\"" + esc(o) + "\">" + esc(o) + "</option>"; }).join("") + "</select>";
     } else if (x[2] == "sup_alam") {
       var baseOps = Array.isArray(x[3]) ? x[3].slice() : [];
       names("supplier").forEach(function(sn) {
@@ -2725,7 +3616,7 @@ function form() {
       });
       h += "<select name='" + x[0] + "'><option value=''>- pilih supplier -</option>" + baseOps.map(function(o) { return "<option value=\"" + esc(o) + "\">" + esc(o) + "</option>"; }).join("") + "</select>";
     } else if (x[2] == "textarea") {
-      h += "<textarea name='" + x[0] + "' rows='5' placeholder='Satu tindakan per baris' style='width:100%;resize:vertical;font:inherit;padding:8px;box-sizing:border-box' onkeydown='if(event.altKey&&event.key===\"Enter\"){event.preventDefault();this.setRangeText(String.fromCharCode(10),this.selectionStart,this.selectionEnd,\"end\")}'></textarea>";
+      h += "<textarea name='" + x[0] + "' rows='5' placeholder='Satu tindakan per baris (otomatis bernomor 1, 2, 3... saat cetak)' style='width:100%;resize:vertical;font:inherit;padding:8px;box-sizing:border-box' onkeydown='if(event.altKey&&event.key===\"Enter\"){event.preventDefault();this.setRangeText(String.fromCharCode(10),this.selectionStart,this.selectionEnd,\"end\")}'></textarea>";
     } else if (x[2] == "select") {
       h += "<select name='" + x[0] + "'>" + x[3].map(function(o) { return "<option>" + o + "</option>"; }).join("") + "</select>";
     } else {
@@ -2748,6 +3639,85 @@ function form() {
   f.innerHTML = h;
   if ($("sv")) $("sv").onclick = doSave;
   if ($("cx")) $("cx").onclick = function() { form(); };
+
+  if (cur == "daily_report" && $("pdfFileInput")) {
+    $("pdfFileInput").onchange = function() {
+      var file = this.files && this.files[0];
+      if (!file) { pendingPdfFile = null; renderPdfDraftInfo(); return; }
+      if (!/pdf$/i.test(file.name) && file.type !== "application/pdf") {
+        toast("Harap pilih file PDF (.pdf).", 1);
+        this.value = "";
+        return;
+      }
+      if (file.size > 95 * 1024 * 1024) {
+        toast("Ukuran PDF terlalu besar (maks. 95 MB per upload).", 1);
+        this.value = "";
+        return;
+      }
+      pendingPdfFile = file;
+      renderPdfDraftInfo();
+    };
+    renderPdfDraftInfo();
+  }
+
+  if (cur == "dok_service") {
+    if ($("dokPhotoInput")) {
+      $("dokPhotoInput").onchange = function() {
+        var files = Array.prototype.slice.call(this.files || []);
+        if (!files.length) return;
+        files.forEach(function(fl) {
+          if (/^image\//i.test(fl.type) || /\.(jpg|jpeg|png|webp|heic)$/i.test(fl.name)) {
+            pendingDokFiles.push(fl);
+          }
+        });
+        this.value = "";
+        renderDokPhotosPreview();
+      };
+    }
+    if (f.elements.tindakan) {
+      f.elements.tindakan.addEventListener("input", function() {
+        this.dataset.manualEdit = sTrim(this.value) ? "1" : "";
+      });
+    }
+    if (f.elements.nama) {
+      f.elements.nama.addEventListener("change", function() {
+        if (f.elements.tindakan) f.elements.tindakan.dataset.manualEdit = "";
+        refreshServiceHistoryPicker(true);
+      });
+    }
+    if (f.elements.tgl) {
+      f.elements.tgl.addEventListener("change", function() {
+        refreshServiceHistoryPicker(true);
+      });
+    }
+    if ($("srvHistoryPick")) {
+      $("srvHistoryPick").onchange = function() {
+        var idx = parseInt(this.value, 10);
+        if (isNaN(idx) || !D.service || !D.service[idx]) return;
+        var sr = D.service[idx];
+        if (f.elements.nama && sr.nama) {
+          if (![].some.call(f.elements.nama.options, function(o) { return o.value === sr.nama; })) {
+            var po = document.createElement("option");
+            po.value = po.textContent = sr.nama;
+            f.elements.nama.appendChild(po);
+          }
+          f.elements.nama.value = sr.nama;
+        }
+        if (f.elements.tgl && sr.tgl) {
+          f.elements.tgl.value = sr.tgl;
+        }
+        if (f.elements.tindakan) {
+          var lines = formatTindakanLines(sr.tindakan);
+          f.elements.tindakan.value = lines.join("\n");
+          f.elements.tindakan.dataset.manualEdit = "";
+        }
+        toast("Daftar service diambil dari riwayat Service.");
+      };
+    }
+    refreshServiceHistoryPicker(false);
+    renderDokPhotosPreview();
+  }
+
   if (cur == "timesheet" && f.elements.ist) {
     f.elements.ist.value = "1";
     f.elements.sb.value = "0";
@@ -2771,16 +3741,32 @@ function ed(i) {
   if ($("formTitle")) $("formTitle").textContent = "Edit catatan";
   var r = (D[cur] || [])[i] || {};
   M[cur].f.forEach(function(x) {
+    if (x[2] == "r2_pdf") {
+      draftPdfMeta = r.fileUrl ? { fileUrl: r.fileUrl, fileKey: r.fileKey || "", fileName: r.fileName || "", fileSize: r.fileSize || 0 } : null;
+      pendingPdfFile = null;
+      renderPdfDraftInfo();
+      return;
+    }
+    if (x[2] == "r2_photos") {
+      draftDokPhotos = Array.isArray(r.fotos) ? r.fotos.map(function(p) { return Object.assign({}, p); }) : [];
+      pendingDokFiles = [];
+      renderDokPhotosPreview();
+      return;
+    }
     var el = $("f").elements[x[0]];
     if (!el) return;
     var v = r[x[0]] === undefined || r[x[0]] === null ? "" : sStr(r[x[0]]);
-    if ((x[2] == "pick" || x[2] == "sup_alam") && v !== "" && ![].some.call(el.options, function(o) { return o.value == v; })) {
+    if ((x[2] == "pick" || x[2] == "pick_service_unit" || x[2] == "sup_alam") && v !== "" && ![].some.call(el.options, function(o) { return o.value == v; })) {
       var po = document.createElement("option");
       po.value = po.textContent = v;
       el.appendChild(po);
     }
     el.value = x[2] == "textarea" ? v.split(/\s*;\s*/).join("\n") : v;
+    if (cur == "dok_service" && x[0] == "tindakan" && v) {
+      el.dataset.manualEdit = "1";
+    }
   });
+  if (cur == "dok_service") refreshServiceHistoryPicker(false);
   if ($("sv")) $("sv").textContent = "Simpan perubahan";
   if ($("cx")) $("cx").hidden = false;
   window.scrollTo(0, 0);
@@ -2826,7 +3812,13 @@ function fmt(x, v) {
   if (cur == "pengecoran" && x[0] == "mutu") return "<span class='badge b-orange'>" + esc(sStr(v)) + "</span>";
   if (cur == "pengecoran" && x[0] == "vol") return "<span class='mono'>" + fNum(v).toLocaleString("id-ID") + " m³</span>";
   if (x[2] == "number") return "<span class='mono'>" + fNum(v).toLocaleString("id-ID") + "</span>";
-  if (x[0] == "tindakan") return sStr(v).split(/[;\n]/).map(function(t) { return esc(t.trim()); }).filter(Boolean).join("<br>");
+  if (x[0] == "tindakan") {
+    var lines = formatTindakanLines(v);
+    if (cur == "dok_service") {
+      return lines.map(function(t, idx) { return (idx + 1) + ". " + esc(t); }).join("<br>");
+    }
+    return lines.map(esc).join("<br>");
+  }
   if (x[0] == "st") {
     return sTrim(v) == "Sudah dibayar"
       ? "<span class='badge b-green'>Sudah dibayar</span>"
@@ -2890,6 +3882,19 @@ function summary() {
       [r.length + " catatan", "Total catatan", 0],
       [rp(r.filter(function(x) { return sSlice(sTrim(x && x.tgl), 0, 7) == m; }).reduce(function(a, x) { return a + fNum(x && x.hrg); }, 0)), "Biaya service bulan ini", 1],
       [rp(r.reduce(function(a, x) { return a + fNum(x && x.hrg); }, 0)), "Total biaya service", 0]
+    ];
+  } else if (cur == "dok_service") {
+    var totFotos = r.reduce(function(a, x) { return a + (Array.isArray(x && x.fotos) ? x.fotos.length : 0); }, 0);
+    s = [
+      [r.length + " laporan", "Total dokumentasi service", 1],
+      [totFotos + " foto", "Total foto tersimpan di R2", 0]
+    ];
+  } else if (cur == "daily_report") {
+    var mDr = sSlice(today(), 0, 7);
+    var bDr = r.filter(function(x) { return sSlice(sTrim(x && x.tgl), 0, 7) == mDr; }).length;
+    s = [
+      [r.length + " file PDF", "Total Daily Report", 1],
+      [bDr + " laporan", "Daily Report bulan ini", 0]
     ];
   } else if (cur == "timesheet") {
     var mT = sSlice(today(), 0, 7), bT = r.filter(function(x) { return sSlice(sTrim(x && x.tgl), 0, 7) == mT; }), aT = {};
@@ -3039,8 +4044,45 @@ function view() {
     if (a && rowDate && rowDate < a) return;
     if (b && rowDate && rowDate > b) return;
     o.i.push(i);
-    o.x.push(F.map(function(x) { return r[x[0]] === undefined || r[x[0]] === null ? "" : r[x[0]]; }));
-    o.r.push(F.map(function(x) { return fmt(x, r[x[0]]); }));
+    o.x.push(F.map(function(x) {
+      if (x[2] == "r2_pdf") return resolveMediaUrl(r.fileUrl || "");
+      if (x[2] == "r2_photos") {
+        var arr = Array.isArray(r.fotos) ? r.fotos : [];
+        return arr.map(function(p) { return resolveMediaUrl(p.url); }).join(", ");
+      }
+      return r[x[0]] === undefined || r[x[0]] === null ? "" : r[x[0]];
+    }));
+    o.r.push(F.map(function(x) {
+      if (x[2] == "r2_pdf") {
+        var fUrl = resolveMediaUrl(r.fileUrl || "");
+        if (!fUrl) return "<span style='color:var(--mu)'>-</span>";
+        var fName = sTrim(r.fileName) || "Daily-Report.pdf";
+        var fSize = fNum(r.fileSize) ? " <small style='color:var(--mu)'>(" + fmtBytes(fNum(r.fileSize)) + ")</small>" : "";
+        var dlSep = fUrl.indexOf("?") >= 0 ? "&" : "?";
+        return "<div class='pdf-actions'>" +
+          "<a class='btn-xs primary' href='" + esc(fUrl) + "' target='_blank' rel='noopener'>👁️ Lihat PDF</a>" +
+          "<a class='btn-xs' href='" + esc(fUrl + dlSep + "download=1&filename=" + encodeURIComponent(fName)) + "' download='" + esc(fName) + "'>⬇️ Unduh</a>" +
+          fSize +
+        "</div>";
+      }
+      if (x[2] == "r2_photos") {
+        var fotos = Array.isArray(r.fotos) ? r.fotos : [];
+        var thumbs = fotos.map(function(p, pIdx) {
+          var u = esc(resolveMediaUrl(p.url));
+          var cap = esc(sTrim(r.nama) + " · " + fd(r.tgl) + " (" + (pIdx + 1) + "/" + fotos.length + ")");
+          return "<img class='doc-thumb' src='" + u + "' loading='lazy' alt='Foto' onclick=\"openLightbox('" + u + "','" + cap + "')\">";
+        }).join("");
+        return "<div style='display:flex;flex-direction:column;gap:6px'>" +
+          (thumbs ? "<div class='doc-thumb-strip'>" + thumbs + "</div>" : "<span style='color:var(--mu)'>Belum ada foto</span>") +
+          "<div><button type='button' class='btn-xs primary' onclick='printDokServiceByIndex(" + i + ")'>🖨️ Cetak Foto (" + fotos.length + ")</button></div>" +
+        "</div>";
+      }
+      if (cur == "daily_report" && x[0] == "ket") {
+        var labelKet = sTrim(r.ket) || sTrim(r.fileName) || "-";
+        return esc(labelKet);
+      }
+      return fmt(x, r[x[0]]);
+    }));
     if (cur == "timesheet") {
       var kS = sTrim(r.unit) + "|" + sTrim(r.tgl), jk = tsJam(r), sol = tsSeen[kS] ? 0 : tsSolar(r);
       tsSeen[kS] = 1;
@@ -3049,7 +4091,6 @@ function view() {
     }
     o.l.push(cur == "tagihan" && sTrim(r.st) == "Belum dibayar" && sTrim(r.tempo) && sTrim(r.tempo) < today());
   });
-  var dk = DK[cur];
   if (dk && o.i.length > 1) {
     var order = o.i.map(function(_, idx) { return idx; });
     order.sort(function(idxA, idxB) {
@@ -3297,6 +4338,10 @@ function foot(v) {
     if (sOut) t += " · total " + sOut;
   } else if (cur == "inventaris") t += " · total jumlah " + id(Math.round(sm("jml") * 100) / 100);
   else if (cur == "material_alam") t += " · total ritasi " + id(Math.round(sm("ritasi") * 100) / 100);
+  else if (cur == "dok_service") {
+    var tf = rs.reduce(function(a, r) { return a + (Array.isArray(r && r.fotos) ? r.fotos.length : 0); }, 0);
+    t += " · total " + tf + " foto";
+  }
 
   var hasFilter = (sTrim($("q") && $("q").value) || sTrim($("d1") && $("d1").value) || sTrim($("d2") && $("d2").value));
   e.textContent = (hasFilter ? "Hasil filter: " : "") + t;
@@ -3321,6 +4366,13 @@ function del(i) {
   }
   pd = -1;
   clearTimeout(pt);
+  var removed = D[cur][i];
+  if (cur === "daily_report" && removed && removed.fileKey) {
+    deleteFromR2(removed.fileKey);
+  }
+  if (cur === "dok_service" && removed && Array.isArray(removed.fotos)) {
+    removed.fotos.forEach(function(p) { if (p && p.key) deleteFromR2(p.key); });
+  }
   D[cur].splice(i, 1);
   save();
   if (edit >= 0) form();
@@ -3344,8 +4396,108 @@ function draw() {
   if ($("q")) $("q").style.display = c && cur !== "stok" ? "none" : "";
 }
 
-function doSave() {
-  if (V[cur]) return;
+async function doSave() {
+  if (V[cur] || isUploadingMedia) return;
+
+  if (cur === "daily_report") {
+    var tglDr = sTrim($("f") && $("f").elements.tgl && $("f").elements.tgl.value);
+    var ketDr = sTrim($("f") && $("f").elements.ket && $("f").elements.ket.value);
+    if (!tglDr) { toast('Kolom "Tanggal Daily Report" belum diisi.', 1); return; }
+    if (!pendingPdfFile && (!draftPdfMeta || !draftPdfMeta.fileUrl)) {
+      toast("Pilih file PDF Daily Report terlebih dahulu.", 1);
+      return;
+    }
+    var svBtn = $("sv");
+    try {
+      var meta = draftPdfMeta ? Object.assign({}, draftPdfMeta) : {};
+      if (pendingPdfFile) {
+        isUploadingMedia = true;
+        if (svBtn) { svBtn.disabled = true; svBtn.textContent = "⏳ Mengupload PDF (" + fmtBytes(pendingPdfFile.size) + ")..."; }
+        var upRes = await uploadToR2(pendingPdfFile, "daily-report", pendingPdfFile.name, "application/pdf");
+        if (draftPdfMeta && draftPdfMeta.fileKey) deleteFromR2(draftPdfMeta.fileKey);
+        meta = {
+          fileUrl: upRes.url,
+          fileKey: upRes.key,
+          fileName: pendingPdfFile.name,
+          fileSize: upRes.size || pendingPdfFile.size
+        };
+      }
+      var recDr = {
+        tgl: tglDr,
+        ket: ketDr,
+        fileUrl: meta.fileUrl,
+        fileKey: meta.fileKey || "",
+        fileName: meta.fileName || "Daily-Report.pdf",
+        fileSize: meta.fileSize || 0
+      };
+      var wasDr = edit >= 0;
+      if (wasDr) D.daily_report[edit] = recDr;
+      else D.daily_report.push(recDr);
+      save();
+      form();
+      draw();
+      toast(wasDr ? "Daily Report diperbarui." : "Daily Report PDF tersimpan.");
+    } catch (err) {
+      toast(err && err.message ? err.message : "Gagal upload PDF ke R2.", 1);
+    } finally {
+      isUploadingMedia = false;
+      if ($("sv")) { $("sv").disabled = false; $("sv").textContent = edit >= 0 ? "Simpan perubahan" : "Simpan"; }
+    }
+    return;
+  }
+
+  if (cur === "dok_service") {
+    var tglDs = sTrim($("f") && $("f").elements.tgl && $("f").elements.tgl.value);
+    var namaDs = sTrim($("f") && $("f").elements.nama && $("f").elements.nama.value);
+    var tindakanDs = sTrim($("f") && $("f").elements.tindakan && $("f").elements.tindakan.value);
+    if (!tglDs) { toast('Kolom "Tanggal service" belum diisi.', 1); return; }
+    if (!namaDs) { toast('Kolom "Kendaraan/alat" belum dipilih.', 1); return; }
+    if (!draftDokPhotos.length && !pendingDokFiles.length) {
+      toast("Pilih minimal 1 foto dokumentasi service.", 1);
+      return;
+    }
+    var svBtnDs = $("sv");
+    try {
+      isUploadingMedia = true;
+      var finalFotos = draftDokPhotos.slice();
+      for (var fi = 0; fi < pendingDokFiles.length; fi++) {
+        if (svBtnDs) {
+          svBtnDs.disabled = true;
+          svBtnDs.textContent = "⏳ Upload foto " + (fi + 1) + "/" + pendingDokFiles.length + "...";
+        }
+        var comp = await compressImageFile(pendingDokFiles[fi]);
+        var upImg = await uploadToR2(comp.blob, "service-doc", comp.name, comp.type);
+        finalFotos.push({
+          url: upImg.url,
+          key: upImg.key,
+          name: comp.name,
+          size: upImg.size || comp.blob.size
+        });
+      }
+      var recDs = {
+        tgl: tglDs,
+        nama: namaDs,
+        tindakan: formatTindakanLines(tindakanDs).join("\n"),
+        fotos: finalFotos
+      };
+      var wasDs = edit >= 0;
+      if (wasDs) D.dok_service[edit] = recDs;
+      else D.dok_service.push(recDs);
+      pendingDeleteR2Keys.forEach(function(k) { deleteFromR2(k); });
+      pendingDeleteR2Keys = [];
+      save();
+      form();
+      draw();
+      toast(wasDs ? "Dokumentasi service diperbarui." : "Dokumentasi service tersimpan.");
+    } catch (err) {
+      toast(err && err.message ? err.message : "Gagal upload foto ke R2.", 1);
+    } finally {
+      isUploadingMedia = false;
+      if ($("sv")) { $("sv").disabled = false; $("sv").textContent = edit >= 0 ? "Simpan perubahan" : "Simpan"; }
+    }
+    return;
+  }
+
   var o = {}, bad = "", miss = "";
   M[cur].f.forEach(function(x) {
     var el = $("f") && $("f").elements[x[0]];
@@ -3388,7 +4540,7 @@ if ($("gSearch")) {
     if (e.key === "Enter" && sTrim(this.value)) {
       var term = sTrim(this.value);
       this.value = "";
-      var order = ["material", "material_alam", "keluar", "pengecoran", "pembelian_bbm", "tagihan", "bbm", "inventaris", "service", "supplier"];
+      var order = ["material", "material_alam", "keluar", "pengecoran", "pembelian_bbm", "tagihan", "bbm", "inventaris", "service", "dok_service", "supplier", "daily_report"];
       var found = order.find(function(mod) {
         return (D[mod] || []).some(function(row) { return JSON.stringify(row).toLowerCase().indexOf(term.toLowerCase()) >= 0; });
       }) || "material";
@@ -3555,6 +4707,10 @@ function refreshCloudInput() {
   if (!getGasUrl()) {
     setSyncStatus("☁️ Belum diatur", "");
   }
+  var r2Inp = $("r2UrlInput");
+  if (r2Inp && document.activeElement !== r2Inp) {
+    r2Inp.value = getR2Url();
+  }
 }
 
 function pullFromSheets(silent, cb) {
@@ -3710,6 +4866,45 @@ if ($("clearGasUrlBtn")) {
   };
 }
 
+if ($("saveR2UrlBtn")) {
+  $("saveR2UrlBtn").onclick = function() {
+    var val = sTrim($("r2UrlInput") ? $("r2UrlInput").value : "");
+    setR2Url(val || DEFAULT_R2_URL);
+    checkR2Health(false);
+  };
+}
+
+if ($("r2PassBtn")) {
+  $("r2PassBtn").onclick = function() {
+    var p = prompt("Password Admin R2 (ADMIN_PASS di Cloudflare Worker):");
+    if (p === null) return;
+    setR2Pass(p);
+    var base = getR2Url();
+    if (!base || !sTrim(p)) { checkR2Health(true); return; }
+    fetch(base + "/verify", {
+      method: "POST",
+      headers: { "X-Admin-Pass": sTrim(p) }
+    })
+      .then(function(r) { return r.json().then(function(j) { return { ok: r.ok && j && j.ok }; }); })
+      .then(function(res) {
+        if (res.ok) {
+          toast("Password R2 benar & siap dipakai upload!");
+          checkR2Health(true);
+        } else {
+          setR2Pass("");
+          toast("Password R2 salah (tidak cocok dengan ADMIN_PASS di Worker).", 1);
+          checkR2Health(true);
+        }
+      })
+      .catch(function() { toast("Gagal verifikasi password ke Worker R2.", 1); });
+  };
+}
+
+if ($("testR2Btn")) {
+  $("testR2Btn").onclick = function() {
+    checkR2Health(false);
+  };
+}
 
 var SEED_BBM = [{"tgl":"2026-09-24","unit":"Excavator 75","ltr":40,"op":"mulyadi","km":""},{"tgl":"2026-09-25","unit":"Dozer D60","ltr":160,"op":"parman","km":""},{"tgl":"2026-09-25","unit":"Excavator 75","ltr":40,"op":"mulyadi","km":""},{"tgl":"2026-09-26","unit":"Dozer D60","ltr":120,"op":"parman","km":""},{"tgl":"2026-09-26","unit":"Excavator 75","ltr":40,"op":"mulyadi","km":""},{"tgl":"2026-09-27","unit":"Dozer D60","ltr":120,"op":"parman","km":""},{"tgl":"2026-09-27","unit":"Excavator 75","ltr":40,"op":"mulyadi","km":""},{"tgl":"2026-09-28","unit":"Dozer D60","ltr":120,"op":"parman","km":""},{"tgl":"2026-09-28","unit":"Excavator 75","ltr":40,"op":"mulyadi","km":""},{"tgl":"2026-09-29","unit":"Vibro","ltr":60,"op":"Heryana","km":""},{"tgl":"2026-09-29","unit":"Dozer D60","ltr":120,"op":"parman","km":""},{"tgl":"2026-09-29","unit":"Excavator 75","ltr":40,"op":"mulyadi","km":""},{"tgl":"2026-09-30","unit":"Dozer D60","ltr":140,"op":"parman","km":""},{"tgl":"2026-09-30","unit":"Excavator 75","ltr":40,"op":"mulyadi","km":""},{"tgl":"2026-10-01","unit":"Dozer D60","ltr":140,"op":"parman","km":""},{"tgl":"2026-10-01","unit":"Excavator 75","ltr":40,"op":"mulyadi","km":""},{"tgl":"2026-10-02","unit":"Excavator 75","ltr":40,"op":"mulyadi","km":""},{"tgl":"2026-10-03","unit":"Dozer D60","ltr":120,"op":"parman","km":""},{"tgl":"2026-10-03","unit":"Excavator 75","ltr":40,"op":"mulyadi","km":""},{"tgl":"2026-10-04","unit":"Dozer D60","ltr":120,"op":"parman","km":""},{"tgl":"2026-10-04","unit":"Excavator 75","ltr":40,"op":"mulyadi","km":""},{"tgl":"2026-10-05","unit":"Vibro","ltr":40,"op":"Heryana","km":""},{"tgl":"2026-10-05","unit":"Excavator 75","ltr":40,"op":"mulyadi","km":""},{"tgl":"2026-10-06","unit":"Dozer D60","ltr":120,"op":"parman","km":""},{"tgl":"2026-10-06","unit":"Excavator Long Arm","ltr":120,"op":"marno","km":""},{"tgl":"2026-10-07","unit":"Excavator Long Arm","ltr":120,"op":"marno","km":""},{"tgl":"2026-10-08","unit":"Dozer D60","ltr":80,"op":"parman","km":""},{"tgl":"2026-10-08","unit":"Excavator 75","ltr":40,"op":"mulyadi","km":""},{"tgl":"2026-10-08","unit":"Excavator Long Arm","ltr":80,"op":"marno","km":""},{"tgl":"2026-10-09","unit":"Dozer D60","ltr":100,"op":"parman","km":""},{"tgl":"2026-10-09","unit":"Excavator 75","ltr":40,"op":"mulyadi","km":""},{"tgl":"2026-10-09","unit":"Excavator Long Arm","ltr":120,"op":"marno","km":""},{"tgl":"2026-10-10","unit":"Dozer D60","ltr":80,"op":"parman","km":""},{"tgl":"2026-10-10","unit":"Excavator Long Arm","ltr":120,"op":"marno","km":""},{"tgl":"2026-10-11","unit":"Dozer D60","ltr":80,"op":"parman","km":""},{"tgl":"2026-10-11","unit":"Excavator Long Arm","ltr":120,"op":"marno","km":""},{"tgl":"2026-10-12","unit":"Dozer D60","ltr":80,"op":"parman","km":""},{"tgl":"2026-10-12","unit":"Excavator 75","ltr":40,"op":"mulyadi","km":""},{"tgl":"2026-10-12","unit":"Excavator Long Arm","ltr":120,"op":"marno","km":""},{"tgl":"2026-10-13","unit":"Vibro","ltr":20,"op":"Heryana","km":""},{"tgl":"2026-10-13","unit":"Excavator 75","ltr":40,"op":"mulyadi","km":""},{"tgl":"2026-10-13","unit":"Excavator Long Arm","ltr":80,"op":"marno","km":""},{"tgl":"2026-10-14","unit":"Dozer D60","ltr":80,"op":"parman","km":""},{"tgl":"2026-10-14","unit":"Excavator 75","ltr":40,"op":"mulyadi","km":""},{"tgl":"2026-10-14","unit":"Excavator Long Arm","ltr":80,"op":"marno","km":""},{"tgl":"2026-10-15","unit":"Dozer D60","ltr":80,"op":"parman","km":""},{"tgl":"2026-10-15","unit":"Excavator 75","ltr":40,"op":"mulyadi","km":""},{"tgl":"2026-10-15","unit":"Excavator Long Arm","ltr":120,"op":"marno","km":""},{"tgl":"2026-10-16","unit":"Dozer D60","ltr":80,"op":"parman","km":""},{"tgl":"2026-10-16","unit":"Excavator 75","ltr":40,"op":"mulyadi","km":""},{"tgl":"2026-10-16","unit":"Excavator Long Arm","ltr":80,"op":"marno","km":""},{"tgl":"2026-10-17","unit":"Vibro","ltr":20,"op":"Heryana","km":""},{"tgl":"2026-10-17","unit":"Dozer D60","ltr":100,"op":"parman","km":""},{"tgl":"2026-10-17","unit":"Excavator 75","ltr":20,"op":"mulyadi","km":""},{"tgl":"2026-10-17","unit":"Excavator Long Arm","ltr":100,"op":"marno","km":""},{"tgl":"2026-10-18","unit":"Excavator 75","ltr":40,"op":"mulyadi","km":""},{"tgl":"2026-10-19","unit":"Vibro","ltr":20,"op":"Heryana","km":""},{"tgl":"2026-10-19","unit":"Dozer D60","ltr":120,"op":"parman","km":""},{"tgl":"2026-10-20","unit":"Dozer D60","ltr":120,"op":"parman","km":""},{"tgl":"2026-10-20","unit":"Excavator 75","ltr":40,"op":"mulyadi","km":""},{"tgl":"2026-10-21","unit":"Dozer D60","ltr":120,"op":"parman","km":""},{"tgl":"2026-10-21","unit":"Excavator 75","ltr":40,"op":"mulyadi","km":""},{"tgl":"2026-10-22","unit":"Dozer D60","ltr":120,"op":"parman","km":""},{"tgl":"2026-10-22","unit":"Excavator 75","ltr":40,"op":"mulyadi","km":""},{"tgl":"2026-10-23","unit":"Dozer D60","ltr":80,"op":"parman","km":""},{"tgl":"2026-10-23","unit":"Excavator 75","ltr":40,"op":"mulyadi","km":""},{"tgl":"2026-10-24","unit":"Dozer D60","ltr":80,"op":"parman","km":""},{"tgl":"2026-10-24","unit":"Excavator 75","ltr":40,"op":"mulyadi","km":""},{"tgl":"2026-10-25","unit":"Dozer D60","ltr":80,"op":"parman","km":""},{"tgl":"2026-10-25","unit":"Excavator 75","ltr":40,"op":"mulyadi","km":""},{"tgl":"2026-10-26","unit":"Dozer D60","ltr":100,"op":"parman","km":""},{"tgl":"2026-10-26","unit":"Excavator 75","ltr":40,"op":"mulyadi","km":""},{"tgl":"2026-10-27","unit":"Dozer D60","ltr":100,"op":"parman","km":""},{"tgl":"2026-10-27","unit":"Excavator 75","ltr":40,"op":"mulyadi","km":""},{"tgl":"2026-10-28","unit":"Dozer D60","ltr":100,"op":"parman","km":""},{"tgl":"2026-10-28","unit":"Excavator 75","ltr":40,"op":"mulyadi","km":""},{"tgl":"2026-10-29","unit":"Dozer D60","ltr":100,"op":"parman","km":""},{"tgl":"2026-10-29","unit":"Excavator 75","ltr":40,"op":"mulyadi","km":""},{"tgl":"2026-10-30","unit":"Dozer D60","ltr":100,"op":"parman","km":""},{"tgl":"2026-10-30","unit":"Excavator 75","ltr":40,"op":"mulyadi","km":""},{"tgl":"2026-10-31","unit":"Dozer D60","ltr":80,"op":"parman","km":""},{"tgl":"2026-10-31","unit":"Excavator 75","ltr":40,"op":"mulyadi","km":""},{"tgl":"2026-11-01","unit":"Dozer D60","ltr":80,"op":"parman","km":""},{"tgl":"2026-11-01","unit":"Excavator 75","ltr":40,"op":"mulyadi","km":""},{"tgl":"2026-11-02","unit":"Dozer D60","ltr":60,"op":"parman","km":""},{"tgl":"2026-11-02","unit":"Excavator 75","ltr":40,"op":"mulyadi","km":""},{"tgl":"2026-11-03","unit":"Dozer D60","ltr":60,"op":"parman","km":""},{"tgl":"2026-11-03","unit":"Excavator 75","ltr":40,"op":"mulyadi","km":""},{"tgl":"2026-11-04","unit":"WALES","ltr":20,"op":"Wahyu","km":""},{"tgl":"2026-11-04","unit":"Excavator 75","ltr":40,"op":"mulyadi","km":""},{"tgl":"2026-11-05","unit":"Excavator 75","ltr":40,"op":"mulyadi","km":""},{"tgl":"2026-11-06","unit":"WALES","ltr":20,"op":"Wahyu","km":""},{"tgl":"2026-11-06","unit":"Excavator 75","ltr":40,"op":"mulyadi","km":""},{"tgl":"2026-11-07","unit":"WALES","ltr":20,"op":"Wahyu","km":""},{"tgl":"2026-11-07","unit":"Excavator 75","ltr":40,"op":"mulyadi","km":""},{"tgl":"2026-11-08","unit":"WALES","ltr":20,"op":"Wahyu","km":""},{"tgl":"2026-11-08","unit":"Excavator 75","ltr":40,"op":"mulyadi","km":""},{"tgl":"2026-11-09","unit":"WALES","ltr":20,"op":"Wahyu","km":""},{"tgl":"2026-11-09","unit":"Excavator 75","ltr":40,"op":"mulyadi","km":""},{"tgl":"2026-11-10","unit":"Excavator 75","ltr":40,"op":"mulyadi","km":""},{"tgl":"2026-11-11","unit":"Excavator 75","ltr":40,"op":"mulyadi","km":""},{"tgl":"2026-11-12","unit":"Excavator 75","ltr":40,"op":"mulyadi","km":""},{"tgl":"2026-11-13","unit":"Excavator 75","ltr":40,"op":"mulyadi","km":""},{"tgl":"2026-11-14","unit":"Excavator 75","ltr":40,"op":"mulyadi","km":""},{"tgl":"2026-11-15","unit":"Excavator 75","ltr":40,"op":"mulyadi","km":""},{"tgl":"2026-11-16","unit":"Excavator 75","ltr":40,"op":"mulyadi","km":""},{"tgl":"2026-11-17","unit":"Excavator 75","ltr":40,"op":"mulyadi","km":""},{"tgl":"2026-11-18","unit":"Excavator 75","ltr":40,"op":"mulyadi","km":""},{"tgl":"2026-11-19","unit":"Excavator 75","ltr":40,"op":"mulyadi","km":""},{"tgl":"2026-11-20","unit":"Excavator 75","ltr":40,"op":"mulyadi","km":""},{"tgl":"2026-11-21","unit":"Excavator 75","ltr":40,"op":"mulyadi","km":""},{"tgl":"2026-11-22","unit":"Excavator 75","ltr":40,"op":"mulyadi","km":""},{"tgl":"2026-11-23","unit":"Excavator 75","ltr":40,"op":"mulyadi","km":""},{"tgl":"2026-11-24","unit":"Excavator 75","ltr":40,"op":"mulyadi","km":""},{"tgl":"2026-11-25","unit":"Excavator 75","ltr":40,"op":"mulyadi","km":""},{"tgl":"2026-11-26","unit":"WALES","ltr":20,"op":"Wahyu","km":""},{"tgl":"2026-11-26","unit":"Excavator 75","ltr":40,"op":"mulyadi","km":""},{"tgl":"2026-11-27","unit":"Excavator 75","ltr":40,"op":"mulyadi","km":""},{"tgl":"2026-11-28","unit":"Excavator 75","ltr":40,"op":"mulyadi","km":""},{"tgl":"2026-11-29","unit":"Excavator 75","ltr":40,"op":"mulyadi","km":""}];
 var SEED_PEMBELIAN_BBM = [
@@ -3757,6 +4952,7 @@ ensureSeedBbm();
 initTopDate();
 updateStorageBadge();
 refreshCloudInput();
+checkR2Health(true);
 if ($("q")) $("q").value = "";
 if ($("d1")) $("d1").value = "";
 if ($("d2")) $("d2").value = "";
@@ -4012,6 +5208,7 @@ function renderBbmSCurve(v) {
 }
 
 function buildPrintPagesForBbm() {
+  if (document.body.classList.contains("printing-dok-service")) return;
   if (cur !== "bbm") {
     clearPrintPages();
     return;
@@ -4144,7 +5341,9 @@ window.addEventListener("afterprint", clearPrintPages);
 (function() {
   var origPrint = window.print;
   window.print = function() {
-    buildPrintPagesForBbm();
+    if (!document.body.classList.contains("printing-dok-service")) {
+      buildPrintPagesForBbm();
+    }
     setTimeout(function() {
       origPrint.call(window);
     }, 60);
@@ -4195,6 +5394,7 @@ window.addEventListener("afterprint", clearPrintPages);
 
   function siapkanCetak() {
     pulihkan();
+    if (document.body.classList.contains("printing-dok-service")) return;
     if (cur === "pengecoran") halamanCor();
     nomorUrut(document.querySelectorAll("#t"));
     nomorUrut(document.querySelectorAll("#printPages table"));
@@ -4284,15 +5484,14 @@ function rekapMutu() {
   rekapMutu();
 })();
 
-
-
 /* Dipasang hanya di file versi online (khusus lihat) */
-function modeLihat(alamat) {
+function modeLihat(alamat, r2Alamat) {
   getGasUrl = function() { return alamat; };
-  setGasUrl = pushToSheets = schedulePushToSheets = function() {};
+  if (r2Alamat) getR2Url = function() { return r2Alamat; };
+  setGasUrl = setR2Url = setR2Pass = pushToSheets = schedulePushToSheets = deleteFromR2 = function() {};
   ed = del = paid = function() {};
   var st = document.createElement("style");
-  st.textContent = "@media screen{.form-card,#t .x,.hero-actions,#cloudConfigPanel,#bak,#pickDir,#res,.note,#storageBadge,#storageWarn{display:none !important}}";
+  st.textContent = "@media screen{.form-card,#t .x,.hero-actions,#cloudConfigPanel,#r2ConfigRow,#bak,#pickDir,#res,.note,#storageBadge,#storageWarn{display:none !important}}";
   document.head.appendChild(st);
   var judul = document.querySelector("#sheetBg h4"), plus = document.querySelector(".bnav-plus");
   if (judul) judul.textContent = "Semua Menu";
@@ -4356,6 +5555,7 @@ function modeLihat(alamat) {
   function buatOnline() {
     var url = getGasUrl();
     if (!url) { toast("Isi dan simpan URL Web App dulu.", 1); return; }
+    var r2Alamat = getR2Url();
     fetch(url + (url.indexOf("?") >= 0 ? "&" : "?") + "_t=" + Date.now(), { cache: "no-store" })
       .then(function(r) { return r.json(); })
       .then(function(j) {
@@ -4368,11 +5568,12 @@ function modeLihat(alamat) {
         });
         var html = "<!DOCTYPE html>\n<html lang=\"id\"><head>" + AWAL.kepala + "</head><body class=\"" + AWAL.kelas + "\">" + AWAL.badan +
           "<script>window.MODE_LIHAT = true;" + tutup + "\n" + lanjut +
-          "<script>(" + modeLihat.toString() + ")(" + JSON.stringify(url).replace(/</g, "\\u003c") + ");" + tutup + "\n</body></html>";
+          "<script>(" + modeLihat.toString() + ")(" + JSON.stringify(url).replace(/</g, "\\u003c") + "," + JSON.stringify(r2Alamat).replace(/</g, "\\u003c") + ");" + tutup + "\n</body></html>";
         var a = document.createElement("a");
         a.href = URL.createObjectURL(new Blob([html], { type: "text/html" }));
         a.download = "index.html";
         document.body.appendChild(a); a.click(); a.remove();
+        toast("File index.html Versi Online berhasil dibuat (tanpa password admin).");
       })
       .catch(function() { toast("Tidak bisa terhubung ke Google Sheets.", 1); });
   }
@@ -4389,15 +5590,14 @@ function modeLihat(alamat) {
     tempat.parentNode.appendChild(b);
   });
 })();
+
 /* ===== Masukkan data ritasi material alam dari PDF (sekali saja) ===== */
 function gabungMaterial() {
-  /* Batu kali sama dengan batu belah: perbaiki data yang sudah terlanjur masuk */
   var ubah = 0;
   (D.material_alam || []).forEach(function(r) {
     if (r.nama === "Limestone" && r.ket === "Lime Stone Batu Kali") { r.nama = "Batu Belah"; r.ket = "Batu Kali"; ubah++; }
   });
   if (ubah) { save(); if (cur) form(); draw(); }
-  /* Limestone NURDIN 2 Nov, 2 rit (dari rekap, no. plat dikosongkan) */
   try {
     if (!localStorage.getItem("tmaLimestone2Nov")) {
       var ada = (D.material_alam || []).filter(function(r) { return r.tgl === "2026-11-02" && r.nama === "Limestone" && sTrim(r.sup).toUpperCase() === "NURDIN"; }).length;
@@ -4407,7 +5607,6 @@ function gabungMaterial() {
       if (ada < 2) { save(); if (cur) form(); draw(); }
     }
   } catch (e) {}
-  /* Pasir NURDIN (lembar ritasi pasir); yang sudah diisi manual tidak ditambah lagi */
   try {
     if (!localStorage.getItem("tmaPasirNurdin1")) {
       var pasir = [["04","10","F 9190 SB"],["08","10","T 9252 AD"],["14","10","B 9892 PYT"],["19","10","F 9190 SB"],["19","10","T 9252 AD"],["26","10","T 9252 AD"],["26","10","B 9892 FYT"],["04","11","T 9252 AD"],["04","11","B 9290 KYX"],["18","11","B 9549 JYU"],["25","11","B 9088 UYZ"]];
@@ -4443,7 +5642,6 @@ function gabungMaterial() {
     var k = kunci(r);
     ada[k] = (ada[k] || 0) + 1;
   });
-  /* plat yang sama bisa beberapa rit sehari, jadi dibandingkan jumlahnya */
   var tambah = data.filter(function(r) {
     var k = kunci(r);
     if (ada[k] > 0) { ada[k]--; return false; }
@@ -4459,7 +5657,7 @@ function gabungMaterial() {
 function gabungService() {
   var F = "tmaServicePdf1";
   try { if (localStorage.getItem(F)) return; } catch (e) { return; }
-  var data = [{"tgl": "2026-09-14", "nama": "Panther Hitam", "tindakan": "Trebon bsv ( lem ); Ganti oli; Ganti air radiator; Jasa Service", "jenis": "", "hrg": 675000, "bengkel": "EVA MOTOR", "ket": ""}, {"tgl": "2026-09-18", "nama": "Vibro", "tindakan": "Ganti Filter Oli; Ganti Filter Solar; Ganti Filter Udara; Ganti oli", "jenis": "", "hrg": 750000, "bengkel": "ENDI SUHENDI", "ket": ""}, {"tgl": "2026-09-20", "nama": "Excavator 75", "tindakan": "Ganti Trackling PC 75; Ganti Sproket Kanan Kiri; Buat Dudukan Roller Atas Kanan Kiri; Pasang 3 Pcs Roller; Service Oli Exca 75 & Vibro", "jenis": "", "hrg": 5500000, "bengkel": "ENDI SUHENDI", "ket": ""}, {"tgl": "2026-10-02", "nama": "Hino Dump Truck", "tindakan": "Ganti Ban Luar Persenan 750/10; Ganti Ban Dalam Baru 750/10; Ganti Ban Perut Baru 750/10; Storing", "jenis": "", "hrg": 2650000, "bengkel": "KENZIE CAHAYA MANDIRI", "ket": "PECAH BAN DI TOL"}, {"tgl": "2026-10-06", "nama": "Genset Tsuzumi", "tindakan": "Ganti Dinamo Stater; Steel Baut Nok Sel; Cek Kabel Body Pola Aki", "jenis": "", "hrg": 1800000, "bengkel": "MAMAN SURYAMAN", "ket": ""}, {"tgl": "2026-10-24", "nama": "Yanmar", "tindakan": "Jasa Pengecekan dan penanganan; Penggantian AVR", "jenis": "", "hrg": 700000, "bengkel": "EKA ARIYANTO", "ket": ""}, {"tgl": "2026-10-26", "nama": "Vibro", "tindakan": "Tuker Tambah AKI Vibro", "jenis": "", "hrg": 1400000, "bengkel": "TOKO AKI PRATAMA BATERY", "ket": ""}, {"tgl": "2026-10-26", "nama": "Dump Truck", "tindakan": "Oli Mesin; Oli Transmisi; Oli Gardan; Kampas Kopling; Dekrup Kopling; Deklahar Kopling; Tune Up; B/P Dan Cek Kopling; Cek Elektrikal", "jenis": "", "hrg": 8035000, "bengkel": "KENZIE CAHAYA MANDIRI", "ket": ""}, {"tgl": "2026-10-27", "nama": "Genset Tsuzumi", "tindakan": "Penambahan Modifikasi AVR Universal", "jenis": "", "hrg": 500000, "bengkel": "EKA ARIYANTO", "ket": ""}, {"tgl": "2026-10-31", "nama": "Vibro", "tindakan": "Service Dinamo Stater; Pengecekan & Bongkar Pasang Dinamo", "jenis": "", "hrg": 2750000, "bengkel": "ENDI SUHENDI", "ket": ""}, {"tgl": "2026-11-04", "nama": "Panther Hitam", "tindakan": "Bering Roda RH/LH (Luar); Bering Roda RH/LH (Dalam); Mur Stabilizer LH; Terod RH/LH; Long Terod RH/LH; Karet Ling Stabil LH; Buld Join Atas RH/LH; Bosing Long Terod; Shockbraker", "jenis": "", "hrg": 3150500, "bengkel": "KENZIE CAHAYA MANDIRI", "ket": ""}, {"tgl": "2026-11-04", "nama": "Vibro", "tindakan": "Puli / Jamper; Seal Krcas Depan; Vanbelt; Oren Cover Atas Grab; Service Radiator; Kalibrasi Bospom; Nozle; Seal Kruk As", "jenis": "", "hrg": 9825000, "bengkel": "ENDI SUHENDI", "ket": "Tanggal 04 - 08 November 2026"}, {"tgl": "2026-11-06", "nama": "Genset Tsuzumi", "tindakan": "Gulung Generator stator & Rotor; Rek Bandol Gas; Baut Stasioner; Jasa bongkar pasang", "jenis": "", "hrg": 6470000, "bengkel": "EKA ARIYANTO", "ket": ""}, {"tgl": "2026-11-07", "nama": "Dump Truck", "tindakan": "Bearing Kanan Depan Luar; Bearing Kiri Depan Dalam; King Pen Kanan; King Pen Kanan Kiri; Kampas Rem Depan Kanan Kiri; Master Rem Depan Bawah Kiri; Griss/Gemuk; Sporing; Service Rem Depan Kanan Kiri; Repair Drack Link Bengkok; B/P Kaki Kaki", "jenis": "", "hrg": 6630000, "bengkel": "KENZIE CAHAYA MANDIRI", "ket": ""}];
+  var data = [{"tgl": "2026-09-14", "nama": "Panther Hitam", "tindakan": "Trebon bsv ( lem ); Ganti oli; Ganti air radiator; Jasa Service", "jenis": "", "hrg": 675000, "bengkel": "EVA MOTOR", "ket": ""}, {"tgl": "2026-09-18", "nama": "Vibro", "tindakan": "Ganti Filter Oli; Ganti Filter Solar; Ganti Filter Udara; Ganti oli", "jenis": "", "hrg": 750000, "bengkel": "ENDI SUHENDI", "ket": ""}, {"tgl": "2026-09-20", "nama": "Excavator 75", "tindakan": "Ganti Trackling PC 75; Ganti Sproket Kanan Kiri; Buat Dudukan Roller Atas Kanan Kiri; Pasang 3 Pcs Roller; Service Oli Exca 75 & Vibro", "jenis": "", "hrg": 5500000, "bengkel": "ENDI SUHENDI", "ket": ""}, {"tgl": "2026-10-02", "nama": "Hino Dump Truck", "tindakan": "Ganti Ban Luar Persenan 750/10; Ganti Ban Dalam Baru 750/10; Ganti Ban Perut Baru 750/10; Storing", "jenis": "", "hrg": 2650000, "bengkel": "KENZIE CAHAYA MANDIRI", "ket": "PECAH BAN DI TOL"}, {"tgl": "2026-10-06", "nama": "Genset Tsuzumi", "tindakan": "Ganti Dinamo Stater; Steel Baut Nok Sel; Cek Kabel Body Pola Aki", "jenis": "", "hrg": 1800000, "bengkel": "MAMAN SURYAMAN", "ket": ""}, {"tgl": "2026-10-24", "nama": "Yanmar", "tindakan": "Jasa Pengecekan dan penanganan; Penggantian AVR", "jenis": "", "hrg": 700000, "bengkel": "EKA ARIYANTO", "ket": ""}, {"tgl": "2026-10-26", "nama": "Vibro", "tindakan": "Tuker Tambah AKI Vibro", "jenis": "", "hrg": 1400000, "bengkel": "TOKO AKI PRATAMA BATERY", "ket": ""}, {"tgl": "2026-10-26", "nama": "Dump Truck", "tindakan": "Oli Mesin; Oli Transmisi; Oli Gardan; Kampas Kopling; Dekrup Kopling; Deklahar Kopling; Tune Up; B/P Dan Cek Kopling; Cek Elektrikal", "jenis": "", "hrg": 8035000, "bengkel": "KENZIE CAHAYA MANDIRI", "ket": ""}, {"tgl":"2026-10-27", "nama": "Genset Tsuzumi", "tindakan": "Penambahan Modifikasi AVR Universal", "jenis": "", "hrg": 500000, "bengkel": "EKA ARIYANTO", "ket": ""}, {"tgl": "2026-10-31", "nama": "Vibro", "tindakan": "Service Dinamo Stater; Pengecekan & Bongkar Pasang Dinamo", "jenis": "", "hrg": 2750000, "bengkel": "ENDI SUHENDI", "ket": ""}, {"tgl": "2026-11-04", "nama": "Panther Hitam", "tindakan": "Bering Roda RH/LH (Luar); Bering Roda RH/LH (Dalam); Mur Stabilizer LH; Terod RH/LH; Long Terod RH/LH; Karet Ling Stabil LH; Buld Join Atas RH/LH; Bosing Long Terod; Shockbraker", "jenis": "", "hrg": 3150500, "bengkel": "KENZIE CAHAYA MANDIRI", "ket": ""}, {"tgl": "2026-11-04", "nama": "Vibro", "tindakan": "Puli / Jamper; Seal Krcas Depan; Vanbelt; Oren Cover Atas Grab; Service Radiator; Kalibrasi Bospom; Nozle; Seal Kruk As", "jenis": "", "hrg": 9825000, "bengkel": "ENDI SUHENDI", "ket": "Tanggal 04 - 08 November 2026"}, {"tgl": "2026-11-06", "nama": "Genset Tsuzumi", "tindakan": "Gulung Generator stator & Rotor; Rek Bandol Gas; Baut Stasioner; Jasa bongkar pasang", "jenis": "", "hrg": 6470000, "bengkel": "EKA ARIYANTO", "ket": ""}, {"tgl": "2026-11-07", "nama": "Dump Truck", "tindakan": "Bearing Kanan Depan Luar; Bearing Kiri Depan Dalam; King Pen Kanan; King Pen Kanan Kiri; Kampas Rem Depan Kanan Kiri; Master Rem Depan Bawah Kiri; Griss/Gemuk; Sporing; Service Rem Depan Kanan Kiri; Repair Drack Link Bengkok; B/P Kaki Kaki", "jenis": "", "hrg": 6630000, "bengkel": "KENZIE CAHAYA MANDIRI", "ket": ""}];
   var tambah = data.filter(function(n) {
     return !(D.service || []).some(function(r) { return r.tgl === n.tgl && fNum(r.hrg) === n.hrg; });
   });
@@ -4477,17 +5675,18 @@ function gabungService() {
   };
 })();
 </script>
-<script>(function modeLihat(alamat) {
+<script>(function modeLihat(alamat, r2Alamat) {
   getGasUrl = function() { return alamat; };
-  setGasUrl = pushToSheets = schedulePushToSheets = function() {};
+  if (r2Alamat) getR2Url = function() { return r2Alamat; };
+  setGasUrl = setR2Url = setR2Pass = pushToSheets = schedulePushToSheets = deleteFromR2 = function() {};
   ed = del = paid = function() {};
   var st = document.createElement("style");
-  st.textContent = "@media screen{.form-card,#t .x,.hero-actions,#cloudConfigPanel,#bak,#pickDir,#res,.note,#storageBadge,#storageWarn{display:none !important}}";
+  st.textContent = "@media screen{.form-card,#t .x,.hero-actions,#cloudConfigPanel,#r2ConfigRow,#bak,#pickDir,#res,.note,#storageBadge,#storageWarn{display:none !important}}";
   document.head.appendChild(st);
   var judul = document.querySelector("#sheetBg h4"), plus = document.querySelector(".bnav-plus");
   if (judul) judul.textContent = "Semua Menu";
   if (plus) { plus.textContent = "☰"; plus.title = "Semua Menu"; }
   pullFromSheets(true);
   setInterval(function() { if (!document.hidden) pullFromSheets(true); }, 60000);
-})("https://script.google.com/macros/s/AKfycbztXmR1p4U_zMt5N0e9wQTG5IfuzWNh7Et-naYem_6myF6BPv2EpjR3fO469TraCIgR/exec");</script>
+})("https://script.google.com/macros/s/AKfycbztXmR1p4U_zMt5N0e9wQTG5IfuzWNh7Et-naYem_6myF6BPv2EpjR3fO469TraCIgR/exec","https://tma-media.edogunawan2000.workers.dev");</script>
 </body></html>
