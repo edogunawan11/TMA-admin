@@ -5748,6 +5748,189 @@ function renderRekapBbm() {
   renderRekapBbm();
 })();
 </script>
+<script>
+/* ===== ROLE ACCESS (ADMIN 1, ADMIN 2, STAFF) & DEFAULT URL ===== */
+(function() {
+  var DEFAULT_GAS_URL = ""; // Opsional: isi URL Google Apps Script Web App jika ingin tertanam default
+  var SESSION_KEY = "tmaRoleSessionV1";
+  var ROLE_PERMS = {
+    admin1: { canEdit: true, canDelete: true, canUpload: true, canConfig: true },
+    admin2: { canEdit: true, canDelete: false, canUpload: true, canConfig: false },
+    staff:  { canEdit: false, canDelete: false, canUpload: false, canConfig: false }
+  };
+
+  var curRole = { role: "staff", token: "", label: "Staff (Lihat Saja)", exp: 0 };
+
+  function loadRoleSession() {
+    try {
+      var raw = sessionStorage.getItem(SESSION_KEY);
+      if (!raw) return;
+      var s = JSON.parse(raw);
+      if (s && s.role && (!s.exp || Date.now() < s.exp)) {
+        curRole = s;
+      } else {
+        sessionStorage.removeItem(SESSION_KEY);
+      }
+    } catch (e) {}
+  }
+
+  function saveRoleSession(s) {
+    curRole = s;
+    try { sessionStorage.setItem(SESSION_KEY, JSON.stringify(s)); } catch (e) {}
+  }
+
+  function clearRoleSession() {
+    curRole = { role: "staff", token: "", label: "Staff (Lihat Saja)", exp: 0 };
+    try { sessionStorage.removeItem(SESSION_KEY); } catch (e) {}
+  }
+
+  function hasPerm(k) {
+    var p = ROLE_PERMS[curRole.role] || ROLE_PERMS.staff;
+    return !!p[k];
+  }
+
+  if (typeof getGasUrl === "function") {
+    var origGetGasUrl = getGasUrl;
+    getGasUrl = function() {
+      var u = origGetGasUrl();
+      return u || (typeof sTrim === "function" ? sTrim(DEFAULT_GAS_URL) : DEFAULT_GAS_URL);
+    };
+  }
+
+  function applyRoleUI() {
+    var styleId = "tmaRoleStyle";
+    var st = $(styleId);
+    if (!st) {
+      st = document.createElement("style");
+      st.id = styleId;
+      document.head.appendChild(st);
+    }
+    var css = [];
+    if (!hasPerm("canEdit")) {
+      css.push(".form-card, .hero-actions, #t .tact.edit, #t .tact.del, #t .tact.paid { display: none !important; }");
+    } else if (!hasPerm("canDelete")) {
+      css.push("#t .tact.del { display: none !important; }");
+    }
+    if (!hasPerm("canConfig")) {
+      css.push("#cloudConfigPanel, #r2ConfigRow, #bak, #pickDir, #res { display: none !important; }");
+    }
+    st.textContent = css.join("\n");
+
+    var sbUser = document.querySelector(".sb-user");
+    if (sbUser && !$("tmaRoleBtn")) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.id = "tmaRoleBtn";
+      b.className = "btn-xs";
+      b.style.marginLeft = "auto";
+      b.onclick = function() {
+        if (curRole.role !== "staff") {
+          clearRoleSession();
+          applyRoleUI();
+          if (typeof toast === "function") toast("Keluar dari sesi admin. Kembali ke mode Staff.");
+        } else {
+          var roleInp = prompt("Masuk sebagai siapa? Ketik: admin2 atau admin1", "admin2");
+          if (!roleInp) return;
+          var r = roleInp.trim().toLowerCase();
+          if (r !== "admin1" && r !== "admin2") {
+            if (typeof toast === "function") toast("Peran harus admin1 atau admin2.", 1);
+            return;
+          }
+          var pw = prompt("Masukkan password untuk " + r + ":");
+          if (!pw) return;
+          var gas = typeof getGasUrl === "function" ? getGasUrl() : "";
+          if (!gas) {
+            if (typeof toast === "function") toast("URL Google Apps Script belum diisi.", 1);
+            return;
+          }
+          fetch(gas, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ action: "login", role: r, password: pw })
+          })
+            .then(function(res) { return res.json(); })
+            .then(function(j) {
+              if (!j || !j.ok || !j.token) {
+                if (typeof toast === "function") toast((j && j.error) || "Login gagal.", 1);
+                return;
+              }
+              saveRoleSession({
+                role: j.role || r,
+                token: j.token,
+                label: j.label || r.toUpperCase(),
+                exp: j.expiresAt || (Date.now() + 12 * 3600 * 1000)
+              });
+              if (j.r2Pass && typeof R2_PASS_KEY !== "undefined") {
+                try { localStorage.setItem(R2_PASS_KEY, j.r2Pass); } catch (e) {}
+              }
+              applyRoleUI();
+              if (typeof pullFromSheets === "function") pullFromSheets(true);
+              if (typeof toast === "function") toast("Berhasil masuk sebagai " + curRole.label);
+            })
+            .catch(function() {
+              if (typeof toast === "function") toast("Gagal menghubungi server login.", 1);
+            });
+        }
+      };
+      sbUser.appendChild(b);
+    }
+    if ($("tmaRoleBtn")) {
+      $("tmaRoleBtn").textContent = curRole.role === "staff" ? "🔑 Login" : "🚪 " + curRole.role.toUpperCase();
+    }
+    if (typeof cur !== "undefined" && cur) {
+      if (typeof form === "function") form();
+      if (typeof draw === "function") draw();
+    } else if (typeof home === "function") {
+      home();
+    }
+  }
+
+  if (typeof pushToSheets === "function") {
+    pushToSheets = function(silent, cb) {
+      if (!hasPerm("canEdit")) {
+        if (!silent && typeof toast === "function") toast("Mode Staff hanya bisa melihat data.", 1);
+        if (cb) cb(false);
+        return;
+      }
+      var url = typeof getGasUrl === "function" ? getGasUrl() : "";
+      if (!url) { if (cb) cb(false); return; }
+      isSyncing = true;
+      if (typeof setSyncStatus === "function") setSyncStatus("⏳ Mengirim...", "busy");
+      fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "syncAll",
+          role: curRole.role,
+          token: curRole.token,
+          allowDelete: hasPerm("canDelete"),
+          data: D
+        })
+      })
+        .then(function(r) { return r.json(); })
+        .then(function(j) {
+          isSyncing = false;
+          if (j && j.ok) {
+            if (typeof setSyncStatus === "function") setSyncStatus("✅ Tersinkron (" + curRole.role + ")", "ok");
+            if (cb) cb(true);
+          } else {
+            if (typeof setSyncStatus === "function") setSyncStatus("⚠️ Ditolak / Gagal", "err");
+            if (!silent && typeof toast === "function") toast((j && j.error) || "Akses tulis ditolak.", 1);
+            if (cb) cb(false);
+          }
+        })
+        .catch(function() {
+          isSyncing = false;
+          if (typeof setSyncStatus === "function") setSyncStatus("⚠️ Gagal kirim", "err");
+          if (cb) cb(false);
+        });
+    };
+  }
+
+  loadRoleSession();
+  applyRoleUI();
+})();
+</script>
 <script>(function modeLihat(alamat, r2Alamat) {
   getGasUrl = function() { return alamat; };
   if (r2Alamat) getR2Url = function() { return r2Alamat; };
