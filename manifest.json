@@ -1,0 +1,21 @@
+{
+  "id": "/TMA-admin/",
+  "name": "TMA Contraktor",
+  "short_name": "TMA",
+  "description": "Administrasi Lapangan & Proyek TMA Contraktor",
+  "lang": "id",
+  "start_url": "/TMA-admin/",
+  "scope": "/TMA-admin/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f3f2ef",
+  "theme_color": "#e8791a",
+  "icons": [
+    {
+      "src": "/TMA-admin/icons/tma-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
