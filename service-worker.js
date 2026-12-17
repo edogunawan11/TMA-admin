@@ -2,12 +2,16 @@
  * Network-first untuk halaman aplikasi agar perubahan terbaru tetap tampil.
  * Hanya menyimpan app shell; tidak menyimpan request API/Google Sheets/R2.
  */
-const CACHE_NAME = "tma-contraktor-shell-v1";
+const CACHE_NAME = "tma-contraktor-shell-v2";
 const APP_SHELL = [
   "/TMA-admin/",
   "/TMA-admin/index.html",
   "/TMA-admin/manifest.json",
-  "/TMA-admin/icons/tma-icon.svg"
+  "/TMA-admin/icons/tma-icon.svg",
+  "/TMA-admin/icons/icon-192.png",
+  "/TMA-admin/icons/icon-512.png",
+  "/TMA-admin/icons/icon-maskable-512.png",
+  "/TMA-admin/icons/apple-touch-icon.png"
 ];
 
 self.addEventListener("install", (event) => {
