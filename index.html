@@ -2255,6 +2255,13 @@ table.rekap-ts-table {
   body[data-mod=timesheet] #t td:nth-child(10){white-space:normal !important;min-width:110px}
 }
 </style>
+<style>
+body.bbm-rekap-mode #tWrap, body.bbm-rekap-mode #ft, body.bbm-rekap-mode #bbmScurvePanel { display: none !important; }
+#bbmModeBar button.aktif { background: var(--ac, #e8791a); color: #1c1917; font-weight: 700; border-color: var(--ac, #e8791a); }
+#bbmRekapBox td, #bbmRekapBox th { white-space: nowrap; }
+#bbmRekapBox .tot td { font-weight: 700; border-top: 2px solid var(--bd-strong, #555); }
+@media print { #bbmModeBar { display: none !important; } }
+</style>
 </head><body class="">
 
 <div class="app">
@@ -2426,7 +2433,9 @@ table.rekap-ts-table {
           <input type="file" id="file" accept=".json" hidden="">
         </div>
 
-        <div class="table-wrap"><table id="t"></table></div>
+        <div id="bbmModeBar" style="display:none;gap:8px;margin:0 0 10px"><button class="btn" id="bbmModeDaftar">Daftar</button><button class="btn" id="bbmModeRekap">Rekap per alat</button></div>
+        <div id="bbmRekapBox" style="display:none"></div>
+        <div class="table-wrap" id="tWrap"><table id="t"></table></div>
         <div class="rekap-ts-bulanan" id="rekapTsBulanan" aria-live="polite"></div>
         <div id="rekapMutu" style="display:none;margin:14px 0;break-inside:avoid"></div>
         <div class="panel bbm-scurve-wrap" id="bbmScurvePanel">
@@ -5195,14 +5204,13 @@ function renderBbmSCurve(v) {
     return "<tr" + (isPeak ? " style='background:rgba(232, 121, 26, 0.08)'" : "") + ">" +
       "<td class='mono' style='font-weight:700;font-size:14.5px'>M" + b.weekIndex + (isPeak ? " <span class='badge b-red' style='padding:1px 5px;font-size:10px'>Puncak</span>" : "") + "</td>" +
       "<td style='font-size:14.5px;font-weight:600'>" + fullPeriod + "</td>" +
-      "<td class='mono' style='text-align:right;font-size:14.5px'>" + b.items.length.toLocaleString("id-ID") + "</td>" +
       "<td class='mono' style='text-align:right;font-weight:700;font-size:14.5px'>+" + b.weekLtr.toLocaleString("id-ID") + " L</td>" +
       "<td class='mono' style='text-align:right;color:var(--ac);font-weight:700;font-size:14.5px'>" + b.cumLtr.toLocaleString("id-ID") + " L</td>" +
       "</tr>";
   }).join("");
 
   detailEl.innerHTML = "<table class='wk-detail-table'>" +
-    "<thead><tr><th>Mgg</th><th>Periode (7 Hari)</th><th style='text-align:right'>Catatan</th><th style='text-align:right'>Mingguan</th><th style='text-align:right'>Akumulasi</th></tr></thead>" +
+    "<thead><tr><th>Mgg</th><th>Periode (7 Hari)</th><th style='text-align:right'>Mingguan</th><th style='text-align:right'>Akumulasi</th></tr></thead>" +
     "<tbody>" + detailRows + "</tbody>" +
     "</table>";
 }
@@ -5249,7 +5257,7 @@ function buildPrintPagesForBbm() {
         "<div class='ps'>" + esc(per) + "</div>" +
         "<div class='pm'>" +
           "<div><span>Total periode</span>: " + totalPages + " minggu (blok 7 hari)</div>" +
-          "<div><span>Grand total</span>: " + esc(grandTotalFmt) + " (" + info.rowsData.length + " catatan)</div>" +
+          "<div><span>Grand total</span>: " + esc(grandTotalFmt) + "</div>" +
           "<div><span>Filter pencarian</span>: " + esc(q || "-") + "</div>" +
           "<div><span>Dicetak tanggal</span>: " + esc(fd(today())) + "</div>" +
         "</div>" +
@@ -5268,9 +5276,9 @@ function buildPrintPagesForBbm() {
     }).join("");
 
     var footHtml = "<tfoot>" +
-      "<tr class='ptot'><td colspan='" + v.h.length + "'>SUBTOTAL MINGGU INI (" + esc(wk.label) + " · " + wk.items.length + " catatan): " + esc(weekLtrFmt) + "</td></tr>" +
+      "<tr class='ptot'><td colspan='" + v.h.length + "'>SUBTOTAL MINGGU INI (" + esc(wk.label) + "): " + esc(weekLtrFmt) + "</td></tr>" +
       (isLast
-        ? "<tr class='ptot grand'><td colspan='" + v.h.length + "'>GRAND TOTAL KESELURUHAN (" + info.rowsData.length + " catatan): " + esc(grandTotalFmt) + "</td></tr>"
+        ? "<tr class='ptot grand'><td colspan='" + v.h.length + "'>GRAND TOTAL KESELURUHAN: " + esc(grandTotalFmt) + "</td></tr>"
         : "") +
       "</tfoot>";
 
@@ -5673,6 +5681,71 @@ function gabungService() {
   pullFromSheets = function(silent, cb) {
     tarik(silent, function(ok) { if (ok) { gabungService(); gabungMaterial(); } if (cb) cb(ok); });
   };
+})();
+
+/* ===== Pemakaian BBM: tombol Daftar | Rekap per alat ===== */
+var bbmMode = "daftar";
+function renderRekapBbm() {
+  var box = $("bbmRekapBox"), bar = $("bbmModeBar");
+  if (!box || !bar) return;
+  var ada = cur === "bbm", on = ada && bbmMode === "rekap";
+  bar.style.display = ada ? "flex" : "none";
+  $("bbmModeDaftar").className = "btn" + (on ? "" : " aktif");
+  $("bbmModeRekap").className = "btn" + (on ? " aktif" : "");
+  document.body.classList.toggle("bbm-rekap-mode", on);
+  box.style.display = on ? "block" : "none";
+  if (!on) { box.innerHTML = ""; return; }
+  var BLN = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"], g = {}, bulan = {}, n = 0;
+  view().i.forEach(function(i) {
+    var r = (D.bbm || [])[i] || {}, u = sTrim(r.unit) || "(tanpa alat)", m = sTrim(r.tgl).slice(0, 7);
+    if (!/^\d{4}-\d{2}$/.test(m)) return;
+    g[u] = g[u] || {};
+    g[u][m] = (g[u][m] || 0) + fNum(r.ltr);
+    bulan[m] = (bulan[m] || 0) + fNum(r.ltr); n++;
+  });
+  var ada2 = Object.keys(bulan).sort();
+  if (!ada2.length) { box.innerHTML = "<p style='padding:14px'>Belum ada data untuk ditampilkan.</p>"; return; }
+  var ms = [], y = +ada2[0].slice(0, 4), mo = +ada2[0].slice(5), akhir = ada2[ada2.length - 1];
+  for (;;) {
+    var k = y + "-" + ("0" + mo).slice(-2);
+    ms.push(k);
+    if (k >= akhir) break;
+    if (++mo > 12) { mo = 1; y++; }
+  }
+  var L = function(x) { return tsF(x) + " L"; };
+  var sel = function(v, prev) {
+    var t = L(v);
+    return "<td>" + t + "</td>";
+  };
+  var tot = function(o) { return ms.reduce(function(a, m) { return a + (o[m] || 0); }, 0); };
+  var th = "<th>Alat</th>" + ms.map(function(m) { return "<th>" + BLN[+m.slice(5) - 1] + " " + m.slice(0, 4) + "</th>"; }).join("") + "<th>Total</th>";
+  var rows = Object.keys(g).sort(function(a, b) { return tot(g[b]) - tot(g[a]); }).map(function(u) {
+    return "<tr><td>" + esc(u) + "</td>" + ms.map(function(m, i) { return sel(g[u][m] || 0, i ? (g[u][ms[i - 1]] || 0) : 0); }).join("") + "<td><b>" + L(tot(g[u])) + "</b></td></tr>";
+  }).join("");
+  var tr = "<tr class='tot'><td>TOTAL</td>" + ms.map(function(m, i) { return sel(bulan[m] || 0, i ? (bulan[ms[i - 1]] || 0) : 0); }).join("") + "<td>" + L(tot(bulan)) + "</td></tr>";
+  box.innerHTML = "<div class='table-wrap'><table><thead><tr>" + th + "</tr></thead><tbody>" + rows + tr + "</tbody></table></div>";
+  box.dataset.bulan = ms.length;
+}
+(function() {
+  var tAsli = table, pAsli = ph;
+  table = function() { tAsli.apply(this, arguments); renderRekapBbm(); };
+  ph = function() {
+    pAsli.apply(this, arguments);
+    if (cur === "bbm" && bbmMode === "rekap" && $("ph")) $("ph").innerHTML = $("ph").innerHTML.replace("LAPORAN PEMAKAIAN BBM", "LAPORAN REKAP PEMAKAIAN BBM PER ALAT").replace("Jumlah catatan", "Jumlah pengisian").replace(/(Jumlah pengisian<\/span>: \d+) catatan/, "$1 kali");
+  };
+  $("bbmModeDaftar").onclick = function() { bbmMode = "daftar"; table(); };
+  $("bbmModeRekap").onclick = function() { bbmMode = "rekap"; table(); };
+  window.addEventListener("beforeprint", function() {
+    var lama = $("bbmLandscape"); if (lama) lama.remove();
+    if (cur === "bbm" && bbmMode === "rekap") {
+      clearPrintPages(); document.body.classList.remove("has-print-pages");
+      if (+($("bbmRekapBox").dataset.bulan || 0) >= 6) {
+        var st = document.createElement("style"); st.id = "bbmLandscape"; st.textContent = "@media print { @page { size: A4 landscape; margin: 12mm 14mm; } }"; document.head.appendChild(st);
+      }
+    }
+  });
+  window.addEventListener("afterprint", function() { var l = $("bbmLandscape"); if (l) l.remove(); });
+  renderRekapBbm();
 })();
 </script>
 <script>(function modeLihat(alamat, r2Alamat) {
