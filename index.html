@@ -2,6 +2,8 @@
 <html lang="id"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#e8791a">
+<link rel="manifest" href="/TMA-admin/manifest.json">
 <title>TMA Contraktor — Administrasi Lapangan &amp; Proyek (Sync v3)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
@@ -5589,7 +5591,17 @@ function modeLihat(alamat, r2Alamat) {
         });
         var html = "<!DOCTYPE html>\n<html lang=\"id\"><head>" + AWAL.kepala + "</head><body class=\"" + AWAL.kelas + "\">" + AWAL.badan +
           "<script>window.MODE_ONLINE = true;window.TMA_GAS_URL = " + JSON.stringify(url).replace(/</g, "\\u003c") + ";window.TMA_R2_URL = " + JSON.stringify(r2Alamat || "").replace(/</g, "\\u003c") + ";" + tutup + "\n" + lanjut +
-          "<script>(" + modeOnline.toString() + ")();" + tutup + "\n</body></html>";
+          "<script>(" + modeOnline.toString() + ")();" + tutup + "\n<script>
+/* TMA Contraktor PWA: pendaftaran service worker pada GitHub Pages */
+if ("serviceWorker" in navigator && location.protocol === "https:") {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("/TMA-admin/service-worker.js", { scope: "/TMA-admin/" })
+      .then(function () { console.info("TMA PWA siap."); })
+      .catch(function (error) { console.warn("TMA PWA belum aktif:", error); });
+  });
+}
+</script>
+</body></html>";
         var a = document.createElement("a");
         a.href = URL.createObjectURL(new Blob([html], { type: "text/html" }));
         a.download = "index.html";
