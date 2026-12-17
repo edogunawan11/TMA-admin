@@ -2518,7 +2518,7 @@ body.bbm-rekap-mode #tWrap, body.bbm-rekap-mode #ft, body.bbm-rekap-mode #bbmScu
 
 <div id="toast"></div>
 
-<script id="potret">window.AWAL = { kepala: document.head.innerHTML, badan: document.body.innerHTML, kelas: document.body.className };</script><script>window.MODE_LIHAT = true;</script>
+<script id="potret">window.AWAL = { kepala: document.head.innerHTML, badan: document.body.innerHTML, kelas: document.body.className };</script><script>window.MODE_ONLINE = true;window.TMA_GAS_URL = "https://script.google.com/macros/s/AKfycbztXmR1p4U_zMt5N0e9wQTG5IfuzWNh7Et-naYem_6myF6BPv2EpjR3fO469TraCIgR/exec";window.TMA_R2_URL = "https://tma-media.edogunawan2000.workers.dev";</script>
 <script>
 var M = {
   material: {
@@ -5493,6 +5493,18 @@ function rekapMutu() {
 })();
 
 /* Dipasang hanya di file versi online (khusus lihat) */
+function modeOnline() {
+  var st = document.createElement("style");
+  st.textContent = "@media screen{.note,#storageBadge,#storageWarn{display:none !important}}";
+  document.head.appendChild(st);
+  pullFromSheets(true);
+  /* Tarik otomatis tiap 1 menit hanya untuk mode lihat; editor tidak, supaya isian form tidak terhapus */
+  setInterval(function() {
+    if (document.hidden || (window.tmaCan && window.tmaCan("canEdit"))) return;
+    pullFromSheets(true);
+  }, 60000);
+}
+
 function modeLihat(alamat, r2Alamat) {
   getGasUrl = function() { return alamat; };
   if (r2Alamat) getR2Url = function() { return r2Alamat; };
@@ -5521,7 +5533,7 @@ function modeLihat(alamat, r2Alamat) {
     isSyncing = true;
     setSyncStatus("⏳ Mengirim...", "busy");
     fetch(url, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({ action: "syncAll", sandi: ambil(K_SANDI), data: D }) })
+      body: JSON.stringify(Object.assign({ action: "syncAll", sandi: ambil(K_SANDI), data: D }, window.tmaAuth ? window.tmaAuth() : {})) })
       .then(function(r) { return r.json(); })
       .then(function(j) {
         isSyncing = false;
@@ -5532,7 +5544,8 @@ function modeLihat(alamat, r2Alamat) {
           return;
         }
         setSyncStatus("⚠️ Gagal kirim", "err");
-        toast(j && j.error === "sandi" ? "Password salah atau belum diisi. Klik tombol 🔑 Password." : "Gagal mengirim ke Google Sheets.", 1);
+        if (j && j.error && window.tmaAuthFail && window.tmaAuthFail(j.error)) { if (cb) cb(false); return; }
+        toast(j && j.error === "sandi" ? "Password salah atau belum diisi. Klik tombol 🔑 Password." : (j && j.error) || "Gagal mengirim ke Google Sheets.", 1);
         if (cb) cb(false);
       })
       .catch(function() {
@@ -5553,7 +5566,7 @@ function modeLihat(alamat, r2Alamat) {
   /* Perubahan yang belum terkirim tidak boleh tertimpa data dari Sheets */
   var tarikAsli = pullFromSheets;
   pullFromSheets = function(silent, cb) {
-    if (!window.MODE_LIHAT && ambil(K_TUNDA) && getGasUrl()) {
+    if (!window.MODE_LIHAT && ambil(K_TUNDA) && getGasUrl() && (!window.tmaCan || window.tmaCan("canEdit"))) {
       if (!isSyncing) pushToSheets(true, cb);
       return;
     }
@@ -5575,13 +5588,13 @@ function modeLihat(alamat, r2Alamat) {
           if (x.id === "potret") ada = true;
         });
         var html = "<!DOCTYPE html>\n<html lang=\"id\"><head>" + AWAL.kepala + "</head><body class=\"" + AWAL.kelas + "\">" + AWAL.badan +
-          "<script>window.MODE_LIHAT = true;" + tutup + "\n" + lanjut +
-          "<script>(" + modeLihat.toString() + ")(" + JSON.stringify(url).replace(/</g, "\\u003c") + "," + JSON.stringify(r2Alamat).replace(/</g, "\\u003c") + ");" + tutup + "\n</body></html>";
+          "<script>window.MODE_ONLINE = true;window.TMA_GAS_URL = " + JSON.stringify(url).replace(/</g, "\\u003c") + ";window.TMA_R2_URL = " + JSON.stringify(r2Alamat || "").replace(/</g, "\\u003c") + ";" + tutup + "\n" + lanjut +
+          "<script>(" + modeOnline.toString() + ")();" + tutup + "\n</body></html>";
         var a = document.createElement("a");
         a.href = URL.createObjectURL(new Blob([html], { type: "text/html" }));
         a.download = "index.html";
         document.body.appendChild(a); a.click(); a.remove();
-        toast("File index.html Versi Online berhasil dibuat (tanpa password admin).");
+        toast("File index.html Versi Online berhasil dibuat. URL sudah tertanam; Edo Gunawan & Hafis tinggal login.");
       })
       .catch(function() { toast("Tidak bisa terhubung ke Google Sheets.", 1); });
   }
@@ -5749,65 +5762,318 @@ function renderRekapBbm() {
 })();
 </script>
 <script>
-/* ===== ROLE ACCESS (ADMIN 1, ADMIN 2, STAFF) & DEFAULT URL ===== */
+/* ===== LOGIN & HAK AKSES =====
+   Edo Gunawan (Admin 1): semua akses, termasuk koneksi Google Sheets / R2, hapus data, backup.
+   Hafis (Admin 2): input & ubah data + upload. Tanpa hapus, tanpa koneksi/URL/backup.
+   Pengguna (tanpa login): hanya melihat.
+   Password diperiksa oleh server (Google Apps Script), bukan disimpan di file HTML ini. */
 (function() {
-  var DEFAULT_GAS_URL = ""; // Opsional: isi URL Google Apps Script Web App jika ingin tertanam default
+  var DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbztXmR1p4U_zMt5N0e9wQTG5IfuzWNh7Et-naYem_6myF6BPv2EpjR3fO469TraCIgR/exec"; // URL bawaan untuk semua pengguna. Hanya Edo Gunawan (Admin 1) yang bisa menggantinya lewat panel Koneksi.
   var SESSION_KEY = "tmaRoleSessionV1";
+  var R2_AUTO_KEY = "tmaR2PassAuto";
+  var LAST_USER_KEY = "tmaLastUser";
+  var PENDING_KEY = "tmaBelumTerkirim";
+
   var ROLE_PERMS = {
     admin1: { canEdit: true, canDelete: true, canUpload: true, canConfig: true },
     admin2: { canEdit: true, canDelete: false, canUpload: true, canConfig: false },
     staff:  { canEdit: false, canDelete: false, canUpload: false, canConfig: false }
   };
+  var PEOPLE = {
+    admin1: { nama: "Edo Gunawan", ini: "EG" },
+    admin2: { nama: "Hafis", ini: "HF" }
+  };
 
-  var curRole = { role: "staff", token: "", label: "Staff (Lihat Saja)", exp: 0 };
+  var curRole = { role: "staff", token: "", label: "Pengguna (Lihat Saja)", exp: 0 };
+  var asli = {}; // teks/ikon bawaan yang kita ubah (dipulihkan saat perlu)
+
+  function trim(x) { return String(x || "").replace(/^\s+|\s+$/g, ""); }
+  function note(m, err) { if (typeof toast === "function") toast(m, err ? 1 : undefined); }
+
+  /* ---------- sesi ---------- */
+  function expired() { return curRole.role !== "staff" && curRole.exp && Date.now() > curRole.exp; }
+  function isAdmin1() { return curRole.role === "admin1" && !expired(); }
 
   function loadRoleSession() {
     try {
       var raw = sessionStorage.getItem(SESSION_KEY);
       if (!raw) return;
       var s = JSON.parse(raw);
-      if (s && s.role && (!s.exp || Date.now() < s.exp)) {
+      if (s && (s.role === "admin1" || s.role === "admin2") && s.token && (!s.exp || Date.now() < s.exp)) {
         curRole = s;
       } else {
         sessionStorage.removeItem(SESSION_KEY);
       }
     } catch (e) {}
   }
-
   function saveRoleSession(s) {
     curRole = s;
     try { sessionStorage.setItem(SESSION_KEY, JSON.stringify(s)); } catch (e) {}
   }
-
+  function bersihkanR2Auto() {
+    try {
+      if (localStorage.getItem(R2_AUTO_KEY)) {
+        if (typeof R2_PASS_KEY !== "undefined") localStorage.removeItem(R2_PASS_KEY);
+        localStorage.removeItem(R2_AUTO_KEY);
+      }
+    } catch (e) {}
+  }
   function clearRoleSession() {
-    curRole = { role: "staff", token: "", label: "Staff (Lihat Saja)", exp: 0 };
+    curRole = { role: "staff", token: "", label: "Pengguna (Lihat Saja)", exp: 0 };
     try { sessionStorage.removeItem(SESSION_KEY); } catch (e) {}
+    bersihkanR2Auto(); // password upload R2 yang datang dari login ikut dihapus saat keluar
   }
 
-  function hasPerm(k) {
-    var p = ROLE_PERMS[curRole.role] || ROLE_PERMS.staff;
-    return !!p[k];
-  }
-
-  if (typeof getGasUrl === "function") {
-    var origGetGasUrl = getGasUrl;
-    getGasUrl = function() {
-      var u = origGetGasUrl();
-      return u || (typeof sTrim === "function" ? sTrim(DEFAULT_GAS_URL) : DEFAULT_GAS_URL);
+  /* ---------- URL: yang tertanam di file online dipakai semua orang; hanya Admin 1 yang boleh menimpa ---------- */
+  var origGetGasUrl = getGasUrl;
+  getGasUrl = function() {
+    var own = origGetGasUrl();
+    var baked = trim(window.TMA_GAS_URL || DEFAULT_GAS_URL);
+    if (!baked) return own;
+    return (isAdmin1() && own) || baked;
+  };
+  if (typeof getR2Url === "function") {
+    var origGetR2Url = getR2Url;
+    getR2Url = function() {
+      var baked = trim(window.TMA_R2_URL);
+      if (baked && !isAdmin1()) return baked.replace(/\/+$/, "");
+      return origGetR2Url();
     };
   }
 
+  /* Belum ada URL sama sekali = file lokal yang belum disambungkan (tahap awal Edo Gunawan): semua fitur terbuka. */
+  function setupMode() { return !getGasUrl(); }
+
+  function hasPerm(k) {
+    var role = expired() ? "staff" : curRole.role;
+    var p = setupMode() ? ROLE_PERMS.admin1 : (ROLE_PERMS[role] || ROLE_PERMS.staff);
+    return !!p[k];
+  }
+
+  window.tmaCan = hasPerm;
+  window.tmaAuth = function() {
+    return { role: curRole.role, token: curRole.token, allowDelete: hasPerm("canDelete") };
+  };
+  /* Dipanggil saat server menolak: kalau penyebabnya sesi, minta login ulang */
+  window.tmaAuthFail = function(msg) {
+    if (curRole.role !== "staff" && /token|sesi|expired|kadaluarsa/i.test(String(msg || ""))) {
+      var r = curRole.role;
+      clearRoleSession();
+      applyRoleUI();
+      note("Sesi login sudah tidak berlaku. Silakan login lagi.", 1);
+      openLogin(r);
+      return true;
+    }
+    return false;
+  };
+
+  /* ---------- tampilan ---------- */
+  function injectCss() {
+    if ($("tmaLoginCss")) return;
+    var s = document.createElement("style");
+    s.id = "tmaLoginCss";
+    s.textContent = [
+      "#tmaLoginBg{position:fixed;top:0;left:0;right:0;bottom:0;z-index:9999;background:rgba(28,25,23,.55);display:flex;align-items:center;justify-content:center;padding:16px}",
+      "#tmaLoginBg[hidden]{display:none}",
+      "#tmaLoginBox{background:#fff;color:#1c1917;width:100%;max-width:380px;border-radius:18px;padding:22px 20px 18px;box-shadow:0 20px 50px rgba(0,0,0,.35)}",
+      "#tmaLoginBox h3{margin:0 0 4px;font-size:18px;font-weight:800}",
+      "#tmaLoginBox p{margin:0 0 6px;font-size:12.5px;color:#78716c}",
+      "#tmaLoginBox label{display:block;font-size:12px;font-weight:700;color:#57534e;margin:12px 0 5px}",
+      "#tmaLoginBox select,#tmaLoginBox input[type=password],#tmaLoginBox input[type=text]{width:100%;padding:11px 12px;border:1px solid #d6d3d1;border-radius:10px;font:inherit;font-size:16px;background:#fff;color:#1c1917;box-sizing:border-box}",
+      "#tmaLoginBox select:focus,#tmaLoginBox input:focus{outline:none;border-color:#e8791a;box-shadow:0 0 0 3px #fff4eb}",
+      "#tmaLoginBox label.tma-show{display:flex;align-items:center;gap:7px;margin:9px 0 0;font-weight:600}",
+      "#tmaLoginErr{min-height:18px;margin-top:10px;font-size:12.5px;font-weight:600;color:#dc2626}",
+      ".tma-lrow{display:flex;gap:8px;margin-top:8px}",
+      ".tma-lrow button{flex:1;padding:11px;border-radius:10px;border:1px solid #d6d3d1;background:#fff;color:#1c1917;font:inherit;font-weight:700;cursor:pointer}",
+      ".tma-lrow button.pri{background:#e8791a;border-color:#e8791a;color:#fff}",
+      ".tma-lrow button:disabled{opacity:.6;cursor:wait}",
+      "@media (min-width:961px){#tmaRoleBtnTop{display:none !important}}"
+    ].join("\n");
+    document.head.appendChild(s);
+  }
+
+  function buildModal() {
+    var bg = $("tmaLoginBg");
+    if (bg) return bg;
+    bg = document.createElement("div");
+    bg.id = "tmaLoginBg";
+    bg.hidden = true;
+    bg.innerHTML =
+      '<div id="tmaLoginBox" role="dialog" aria-modal="true" aria-labelledby="tmaLoginTtl">' +
+      '<h3 id="tmaLoginTtl">🔑 Login</h3>' +
+      '<p>Tanpa login, Anda hanya bisa melihat data.</p>' +
+      '<label for="tmaLoginUser">Pengguna</label>' +
+      '<select id="tmaLoginUser"><option value="admin1">Edo Gunawan (Admin 1)</option><option value="admin2">Hafis (Admin 2)</option></select>' +
+      '<label for="tmaLoginPw">Password</label>' +
+      '<input id="tmaLoginPw" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off">' +
+      '<label class="tma-show"><input type="checkbox" id="tmaLoginShow"> Tampilkan password</label>' +
+      '<div id="tmaLoginErr" role="alert"></div>' +
+      '<div class="tma-lrow"><button type="button" id="tmaLoginCancel">Batal</button><button type="button" class="pri" id="tmaLoginGo">Masuk</button></div>' +
+      '</div>';
+    document.body.appendChild(bg);
+    bg.onclick = function(e) { if (e.target === bg) tutupLogin(); };
+    $("tmaLoginCancel").onclick = tutupLogin;
+    $("tmaLoginGo").onclick = submitLogin;
+    $("tmaLoginPw").onkeydown = function(e) { if (e.key === "Enter") submitLogin(); };
+    $("tmaLoginShow").onchange = function() { $("tmaLoginPw").type = this.checked ? "text" : "password"; };
+    document.addEventListener("keydown", function(e) { if (e.key === "Escape" && !bg.hidden) tutupLogin(); });
+    return bg;
+  }
+
+  function openLogin(role) {
+    injectCss();
+    var bg = buildModal();
+    var last = "";
+    try { last = localStorage.getItem(LAST_USER_KEY) || ""; } catch (e) {}
+    $("tmaLoginUser").value = (role === "admin1" || role === "admin2") ? role : (last === "admin2" ? "admin2" : "admin1");
+    $("tmaLoginPw").value = "";
+    $("tmaLoginPw").type = "password";
+    $("tmaLoginShow").checked = false;
+    $("tmaLoginErr").textContent = "";
+    $("tmaLoginGo").disabled = false;
+    $("tmaLoginGo").textContent = "Masuk";
+    bg.hidden = false;
+    setTimeout(function() { $("tmaLoginPw").focus(); }, 30);
+  }
+  function tutupLogin() { var bg = $("tmaLoginBg"); if (bg) bg.hidden = true; }
+
+  function submitLogin() {
+    var role = $("tmaLoginUser").value, pw = $("tmaLoginPw").value;
+    var err = $("tmaLoginErr"), go = $("tmaLoginGo");
+    if (!pw) { err.textContent = "Isi password dulu."; $("tmaLoginPw").focus(); return; }
+    var gas = getGasUrl();
+    if (!gas) { err.textContent = "Belum terhubung ke server. Isi URL Google Sheets di panel Koneksi dulu."; return; }
+    err.textContent = "";
+    go.disabled = true;
+    go.textContent = "Memeriksa...";
+    fetch(gas, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action: "login", role: role, password: pw })
+    })
+      .then(function(res) { return res.json(); })
+      .then(function(j) {
+        go.disabled = false;
+        go.textContent = "Masuk";
+        if (!j || !j.ok || !j.token) {
+          err.textContent = (j && j.error && j.error !== "sandi") ? String(j.error) : "Password salah.";
+          $("tmaLoginPw").focus();
+          $("tmaLoginPw").select();
+          return;
+        }
+        var r = (j.role === "admin1" || j.role === "admin2") ? j.role : role;
+        var ex = Number(j.expiresAt) || 0;
+        if (ex && ex < 1e12) ex *= 1000;                 // detik -> milidetik
+        if (!ex || ex <= Date.now()) ex = Date.now() + 12 * 3600 * 1000;
+        saveRoleSession({ role: r, token: j.token, label: PEOPLE[r].nama, exp: ex });
+        try { localStorage.setItem(LAST_USER_KEY, r); } catch (e) {}
+        if (j.r2Pass && typeof R2_PASS_KEY !== "undefined") {
+          try { localStorage.setItem(R2_PASS_KEY, j.r2Pass); localStorage.setItem(R2_AUTO_KEY, "1"); } catch (e) {}
+        }
+        tutupLogin();
+        applyRoleUI();
+        if (typeof checkR2Health === "function") checkR2Health(true);
+        if (typeof pullFromSheets === "function") pullFromSheets(true);
+        note("Berhasil masuk sebagai " + PEOPLE[r].nama);
+      })
+      .catch(function() {
+        go.disabled = false;
+        go.textContent = "Masuk";
+        err.textContent = "Tidak bisa menghubungi server. Cek internet dan URL Apps Script.";
+      });
+  }
+
+  function keluar() {
+    function selesai() {
+      clearRoleSession();
+      applyRoleUI();
+      note("Keluar. Kembali ke mode Pengguna (lihat saja).");
+    }
+    var tertunda = "";
+    try { tertunda = localStorage.getItem(PENDING_KEY); } catch (e) {}
+    if (tertunda && hasPerm("canEdit") && getGasUrl() && typeof pushToSheets === "function") {
+      note("Mengirim data terakhir sebelum keluar...");
+      pushToSheets(true, function(ok) {
+        if (!ok && !confirm("Ada perubahan yang belum terkirim ke server dan bisa tertimpa data server setelah keluar. Tetap keluar?")) return;
+        selesai();
+      });
+    } else {
+      selesai();
+    }
+  }
+
+  function klikTombol() {
+    if (curRole.role !== "staff" && !expired()) keluar();
+    else openLogin();
+  }
+
+  function ensureButtons() {
+    var sb = document.querySelector(".sb-user");
+    if (sb && !$("tmaRoleBtn")) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.id = "tmaRoleBtn";
+      b.className = "btn-xs";
+      b.style.marginLeft = "auto";
+      b.onclick = klikTombol;
+      sb.appendChild(b);
+    }
+    /* Sidebar tersembunyi di layar HP/tablet, jadi tombol login juga ada di bilah atas */
+    var tr = document.querySelector(".top-right");
+    if (tr && !$("tmaRoleBtnTop")) {
+      var t = document.createElement("button");
+      t.type = "button";
+      t.id = "tmaRoleBtnTop";
+      t.className = "bell-btn";
+      t.onclick = klikTombol;
+      tr.insertBefore(t, tr.querySelector(".mob-avatar"));
+    }
+  }
+
+  function paint() {
+    var staff = curRole.role === "staff" || expired();
+    var side = $("tmaRoleBtn"), top = $("tmaRoleBtnTop");
+    if (side) {
+      side.textContent = staff ? "🔑 Login" : "🚪 Keluar";
+      side.title = staff ? "Login Admin" : "Keluar dari akun " + PEOPLE[curRole.role].nama;
+    }
+    if (top) {
+      top.textContent = staff ? "🔑" : "🚪";
+      top.title = staff ? "Login Admin" : "Keluar (" + PEOPLE[curRole.role].nama + ")";
+    }
+
+    var nm = document.querySelector(".sb-user span");
+    var avs = document.querySelectorAll(".sb-user .avatar, .mob-avatar");
+    if (nm && asli.nama === undefined) asli.nama = nm.textContent;
+    if (avs.length && asli.ini === undefined) asli.ini = avs[0].textContent;
+    var nama, ini;
+    if (setupMode()) { nama = asli.nama; ini = asli.ini; }
+    else if (staff) { nama = "Pengguna (lihat saja)"; ini = "PG"; }
+    else { nama = PEOPLE[curRole.role].nama; ini = PEOPLE[curRole.role].ini; }
+    if (nm && nama !== undefined) nm.textContent = nama;
+    for (var i = 0; i < avs.length; i++) if (ini !== undefined) avs[i].textContent = ini;
+
+    /* Tombol "+" di bawah HP: untuk yang tidak bisa input, jadi menu biasa */
+    var judul = document.querySelector("#sheetBg h4"), plus = document.querySelector(".bnav-plus");
+    if (judul && asli.judul === undefined) asli.judul = judul.textContent;
+    if (plus && asli.plus === undefined) { asli.plus = plus.textContent; asli.plusTitle = plus.title; }
+    var lihat = !hasPerm("canEdit");
+    if (judul && asli.judul !== undefined) judul.textContent = lihat ? "Semua Menu" : asli.judul;
+    if (plus && asli.plus !== undefined) { plus.textContent = lihat ? "☰" : asli.plus; plus.title = lihat ? "Semua Menu" : asli.plusTitle; }
+  }
+
   function applyRoleUI() {
-    var styleId = "tmaRoleStyle";
-    var st = $(styleId);
+    injectCss();
+    var st = $("tmaRoleStyle");
     if (!st) {
       st = document.createElement("style");
-      st.id = styleId;
+      st.id = "tmaRoleStyle";
       document.head.appendChild(st);
     }
     var css = [];
     if (!hasPerm("canEdit")) {
       css.push(".form-card, .hero-actions, #t .tact.edit, #t .tact.del, #t .tact.paid { display: none !important; }");
+      css.push("@media screen { #t .x { display: none !important; } }");
     } else if (!hasPerm("canDelete")) {
       css.push("#t .tact.del { display: none !important; }");
     }
@@ -5815,134 +6081,86 @@ function renderRekapBbm() {
       css.push("#cloudConfigPanel, #r2ConfigRow, #bak, #pickDir, #res { display: none !important; }");
     }
     st.textContent = css.join("\n");
-
-    var sbUser = document.querySelector(".sb-user");
-    if (sbUser && !$("tmaRoleBtn")) {
-      var b = document.createElement("button");
-      b.type = "button";
-      b.id = "tmaRoleBtn";
-      b.className = "btn-xs";
-      b.style.marginLeft = "auto";
-      b.onclick = function() {
-        if (curRole.role !== "staff") {
-          clearRoleSession();
-          applyRoleUI();
-          if (typeof toast === "function") toast("Keluar dari sesi admin. Kembali ke mode Staff.");
-        } else {
-          var roleInp = prompt("Masuk sebagai siapa? Ketik: admin2 atau admin1", "admin2");
-          if (!roleInp) return;
-          var r = roleInp.trim().toLowerCase();
-          if (r !== "admin1" && r !== "admin2") {
-            if (typeof toast === "function") toast("Peran harus admin1 atau admin2.", 1);
-            return;
-          }
-          var pw = prompt("Masukkan password untuk " + r + ":");
-          if (!pw) return;
-          var gas = typeof getGasUrl === "function" ? getGasUrl() : "";
-          if (!gas) {
-            if (typeof toast === "function") toast("URL Google Apps Script belum diisi.", 1);
-            return;
-          }
-          fetch(gas, {
-            method: "POST",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify({ action: "login", role: r, password: pw })
-          })
-            .then(function(res) { return res.json(); })
-            .then(function(j) {
-              if (!j || !j.ok || !j.token) {
-                if (typeof toast === "function") toast((j && j.error) || "Login gagal.", 1);
-                return;
-              }
-              saveRoleSession({
-                role: j.role || r,
-                token: j.token,
-                label: j.label || r.toUpperCase(),
-                exp: j.expiresAt || (Date.now() + 12 * 3600 * 1000)
-              });
-              if (j.r2Pass && typeof R2_PASS_KEY !== "undefined") {
-                try { localStorage.setItem(R2_PASS_KEY, j.r2Pass); } catch (e) {}
-              }
-              applyRoleUI();
-              if (typeof pullFromSheets === "function") pullFromSheets(true);
-              if (typeof toast === "function") toast("Berhasil masuk sebagai " + curRole.label);
-            })
-            .catch(function() {
-              if (typeof toast === "function") toast("Gagal menghubungi server login.", 1);
-            });
-        }
-      };
-      sbUser.appendChild(b);
-    }
-    if ($("tmaRoleBtn")) {
-      $("tmaRoleBtn").textContent = curRole.role === "staff" ? "🔑 Login" : "🚪 " + curRole.role.toUpperCase();
-    }
-    if (typeof cur !== "undefined" && cur) {
-      if (typeof form === "function") form();
-      if (typeof draw === "function") draw();
-    } else if (typeof home === "function") {
-      home();
-    }
+    ensureButtons();
+    paint();
+    if (typeof refreshCloudInput === "function") refreshCloudInput(); // isi kolom URL dengan URL bawaan
   }
+  window.tmaRefreshRole = applyRoleUI;
 
-  if (typeof pushToSheets === "function") {
-    pushToSheets = function(silent, cb) {
-      if (!hasPerm("canEdit")) {
-        if (!silent && typeof toast === "function") toast("Mode Staff hanya bisa melihat data.", 1);
-        if (cb) cb(false);
-        return;
+  /* ---------- penjaga fungsi (lapis tambahan; penolakan sebenarnya tetap di server) ---------- */
+  function jaga(nama, izin, pesan) {
+    var f = window[nama];
+    if (typeof f !== "function") return;
+    window[nama] = function() {
+      if (!hasPerm(izin)) { note(pesan, 1); return; }
+      return f.apply(this, arguments);
+    };
+  }
+  jaga("ed", "canEdit", "Mode Pengguna hanya bisa melihat data.");
+  jaga("paid", "canEdit", "Mode Pengguna hanya bisa melihat data.");
+  jaga("del", "canDelete", "Hanya Edo Gunawan (Admin 1) yang boleh menghapus data.");
+
+  if (typeof setR2Url === "function") {
+    var setR2Asli = setR2Url;
+    setR2Url = function(u) {
+      if (!hasPerm("canConfig")) return;
+      return setR2Asli(u);
+    };
+  }
+  if (typeof setGasUrl === "function") {
+    var setGasAsli = setGasUrl;
+    setGasUrl = function(u) {
+      if (!hasPerm("canConfig")) { note("Hanya Edo Gunawan (Admin 1) yang boleh mengubah koneksi.", 1); return; }
+      var sebelum = !!getGasUrl();
+      setGasAsli(u);
+      var sesudah = !!getGasUrl();
+      if (sebelum !== sesudah) {
+        applyRoleUI();
+        if (sesudah && curRole.role !== "admin1") {
+          note("Koneksi tersimpan. Silakan login sebagai Edo Gunawan untuk menyinkronkan data.");
+          setTimeout(function() { openLogin("admin1"); }, 500);
+        }
       }
-      var url = typeof getGasUrl === "function" ? getGasUrl() : "";
-      if (!url) { if (cb) cb(false); return; }
-      isSyncing = true;
-      if (typeof setSyncStatus === "function") setSyncStatus("⏳ Mengirim...", "busy");
-      fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({
-          action: "syncAll",
-          role: curRole.role,
-          token: curRole.token,
-          allowDelete: hasPerm("canDelete"),
-          data: D
-        })
-      })
-        .then(function(r) { return r.json(); })
-        .then(function(j) {
-          isSyncing = false;
-          if (j && j.ok) {
-            if (typeof setSyncStatus === "function") setSyncStatus("✅ Tersinkron (" + curRole.role + ")", "ok");
-            if (cb) cb(true);
-          } else {
-            if (typeof setSyncStatus === "function") setSyncStatus("⚠️ Ditolak / Gagal", "err");
-            if (!silent && typeof toast === "function") toast((j && j.error) || "Akses tulis ditolak.", 1);
-            if (cb) cb(false);
-          }
-        })
-        .catch(function() {
-          isSyncing = false;
-          if (typeof setSyncStatus === "function") setSyncStatus("⚠️ Gagal kirim", "err");
-          if (cb) cb(false);
-        });
     };
   }
 
+  if (typeof pushToSheets === "function") {
+    var pushAsli = pushToSheets;
+    pushToSheets = function(silent, cb) {
+      if (!hasPerm("canEdit")) {
+        if (!silent) note("Mode Pengguna hanya bisa melihat data. Login dulu untuk mengubah data.", 1);
+        if (cb) cb(false);
+        return;
+      }
+      pushAsli(silent, cb);
+    };
+  }
+
+  /* Sesi habis saat halaman terbuka */
+  setInterval(function() {
+    if (expired()) {
+      var r = curRole.role;
+      clearRoleSession();
+      applyRoleUI();
+      note("Sesi login habis. Silakan login lagi.", 1);
+      openLogin(r);
+    }
+  }, 30000);
+
   loadRoleSession();
+  if (curRole.role === "staff") bersihkanR2Auto();
   applyRoleUI();
 })();
 </script>
-<script>(function modeLihat(alamat, r2Alamat) {
-  getGasUrl = function() { return alamat; };
-  if (r2Alamat) getR2Url = function() { return r2Alamat; };
-  setGasUrl = setR2Url = setR2Pass = pushToSheets = schedulePushToSheets = deleteFromR2 = function() {};
-  ed = del = paid = function() {};
+<script>(function modeOnline() {
   var st = document.createElement("style");
-  st.textContent = "@media screen{.form-card,#t .x,.hero-actions,#cloudConfigPanel,#r2ConfigRow,#bak,#pickDir,#res,.note,#storageBadge,#storageWarn{display:none !important}}";
+  st.textContent = "@media screen{.note,#storageBadge,#storageWarn{display:none !important}}";
   document.head.appendChild(st);
-  var judul = document.querySelector("#sheetBg h4"), plus = document.querySelector(".bnav-plus");
-  if (judul) judul.textContent = "Semua Menu";
-  if (plus) { plus.textContent = "☰"; plus.title = "Semua Menu"; }
   pullFromSheets(true);
-  setInterval(function() { if (!document.hidden) pullFromSheets(true); }, 60000);
-})("https://script.google.com/macros/s/AKfycbztXmR1p4U_zMt5N0e9wQTG5IfuzWNh7Et-naYem_6myF6BPv2EpjR3fO469TraCIgR/exec","https://tma-media.edogunawan2000.workers.dev");</script>
+  /* Tarik otomatis tiap 1 menit hanya untuk mode lihat; editor tidak, supaya isian form tidak terhapus */
+  setInterval(function() {
+    if (document.hidden || (window.tmaCan && window.tmaCan("canEdit"))) return;
+    pullFromSheets(true);
+  }, 60000);
+})();</script>
 </body></html>
