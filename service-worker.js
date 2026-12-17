@@ -2,7 +2,7 @@
  * Network-first untuk halaman aplikasi agar perubahan terbaru tetap tampil.
  * Hanya menyimpan app shell; tidak menyimpan request API/Google Sheets/R2.
  */
-const CACHE_NAME = "tma-contraktor-shell-v2";
+const CACHE_NAME = "tma-contraktor-shell-v3";
 const APP_SHELL = [
   "/TMA-admin/",
   "/TMA-admin/index.html",
