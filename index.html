@@ -6173,12 +6173,295 @@ function renderRekapBbm() {
   }, 60000);
 })();</script>
 <script>
-/* TMA Contraktor PWA: pendaftaran service worker pada GitHub Pages */
-if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+/* TMA Contraktor PWA: pendaftaran service worker & Web Push Notification */
+(function () {
+  var swRegPromise = null;
+  var pendingPushMeta = null;
+  var lastUserAction = null;
+  var warnedMissingPass = false;
+
+  function noteMsg(msg, err) {
+    if (typeof toast === "function") toast(msg, err ? 1 : undefined);
+  }
+
+  function urlBase64ToUint8Array(base64String) {
+    var padding = "=".repeat((4 - (base64String.length % 4)) % 4);
+    var base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+    var rawData = atob(base64);
+    var outputArray = new Uint8Array(rawData.length);
+    for (var i = 0; i < rawData.length; i++) outputArray[i] = rawData.charCodeAt(i);
+    return outputArray;
+  }
+
+  function injectPushCss() {
+    if (document.getElementById("tmaPushCss")) return;
+    var st = document.createElement("style");
+    st.id = "tmaPushCss";
+    st.textContent = "@media screen and (max-width:700px){#tmaPushBtn::before{content:attr(data-icon);font-size:17px}}";
+    document.head.appendChild(st);
+  }
+
+  function paintPushBtn(active) {
+    var btn = document.getElementById("tmaPushBtn");
+    if (!btn) return;
+    btn.textContent = active ? "✅ Notif" : "📲 Notif";
+    btn.setAttribute("data-icon", active ? "✅" : "📲");
+    btn.title = active
+      ? "Notifikasi push aktif di perangkat ini (klik untuk kelola)"
+      : "Aktifkan notifikasi saat Admin menambah data";
+  }
+
+  function ensurePushUi() {
+    injectPushCss();
+    var tr = document.querySelector(".top-right");
+    if (tr && !document.getElementById("tmaPushBtn")) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.id = "tmaPushBtn";
+      btn.className = "btn";
+      btn.onclick = togglePushSubscription;
+      var bell = tr.querySelector(".bell-btn");
+      if (bell) tr.insertBefore(btn, bell);
+      else tr.appendChild(btn);
+      paintPushBtn(false);
+    }
+    var r2Row = document.getElementById("r2ConfigRow");
+    var testR2Btn = document.getElementById("testR2Btn");
+    if (r2Row && testR2Btn && !document.getElementById("testPushBtn")) {
+      var tb = document.createElement("button");
+      tb.type = "button";
+      tb.id = "testPushBtn";
+      tb.className = "btn";
+      tb.textContent = "📢 Tes Notif";
+      tb.onclick = function () {
+        sendPushNow({
+          title: "TMA Contraktor",
+          body: "Tes notifikasi dari Admin berhasil dikirim.",
+          tag: "tma-test"
+        }, true);
+      };
+      testR2Btn.parentNode.appendChild(tb);
+    }
+  }
+
+  function getSwReg() {
+    if (swRegPromise) return swRegPromise;
+    if (!("serviceWorker" in navigator) || !(location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+      return Promise.reject(new Error("Service Worker butuh HTTPS."));
+    }
+    swRegPromise = navigator.serviceWorker.register("/TMA-admin/service-worker.js", { scope: "/TMA-admin/" })
+      .then(function () { return navigator.serviceWorker.ready; });
+    return swRegPromise;
+  }
+
+  function syncSubscriptionToWorker(sub) {
+    if (!sub || typeof getR2Url !== "function") return Promise.resolve();
+    var base = getR2Url();
+    if (!base) return Promise.resolve();
+    var role = (window.tmaAuth && window.tmaAuth().role) || "staff";
+    return fetch(base + "/push/subscribe", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ subscription: sub.toJSON(), role: role })
+    }).then(function (r) { return r.json(); });
+  }
+
+  function togglePushSubscription() {
+    var isIos = /iPad|iPhone|iPod/.test(navigator.userAgent || "") || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    var isStandalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true;
+    if (isIos && !isStandalone) {
+      noteMsg("Di iPhone/iPad, instal dulu lewat Share → Add to Home Screen, lalu buka dari ikon aplikasi.", 1);
+      return;
+    }
+    if (!("Notification" in window) || !("PushManager" in window) || !("serviceWorker" in navigator)) {
+      noteMsg("Browser ini belum mendukung notifikasi push.", 1);
+      return;
+    }
+    getSwReg().then(function (reg) {
+      return reg.pushManager.getSubscription().then(function (existing) {
+        if (existing) {
+          if (!confirm("Notifikasi push sudah aktif di perangkat ini. Nonaktifkan notifikasi?")) return;
+          var base = typeof getR2Url === "function" ? getR2Url() : "";
+          return existing.unsubscribe().then(function () {
+            paintPushBtn(false);
+            if (base) {
+              fetch(base + "/push/unsubscribe", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ endpoint: existing.endpoint })
+              }).catch(function () {});
+            }
+            noteMsg("Notifikasi push dinonaktifkan.");
+          });
+        }
+        return Notification.requestPermission().then(function (perm) {
+          if (perm !== "granted") {
+            noteMsg("Izin notifikasi ditolak. Aktifkan izin notifikasi di pengaturan browser.", 1);
+            return;
+          }
+          var base = typeof getR2Url === "function" ? getR2Url() : "";
+          if (!base) {
+            noteMsg("URL Worker R2 belum tersedia.", 1);
+            return;
+          }
+          return fetch(base + "/push/public-key", { cache: "no-store" })
+            .then(function (r) { return r.json(); })
+            .then(function (j) {
+              if (!j || !j.ok || !j.publicKey) throw new Error((j && j.error) || "Push belum aktif di Worker.");
+              return reg.pushManager.subscribe({
+                userVisibleOnly: true,
+                applicationServerKey: urlBase64ToUint8Array(j.publicKey)
+              });
+            })
+            .then(function (sub) {
+              return syncSubscriptionToWorker(sub).then(function (res) {
+                if (!res || !res.ok) throw new Error((res && res.error) || "Gagal mendaftarkan perangkat.");
+                paintPushBtn(true);
+                noteMsg("Notifikasi aktif! Perangkat ini akan menerima info saat Admin input data.");
+                if (reg.showNotification) {
+                  reg.showNotification("TMA Contraktor", {
+                    body: "Notifikasi perangkat berhasil diaktifkan.",
+                    icon: "/TMA-admin/icons/icon-192.png",
+                    tag: "tma-subscribed"
+                  }).catch(function () {});
+                }
+              });
+            });
+        });
+      });
+    }).catch(function (err) {
+      noteMsg((err && err.message) || "Gagal mengaktifkan notifikasi.", 1);
+    });
+  }
+
+  function sendPushNow(meta, interactive) {
+    if (typeof getR2Url !== "function" || typeof getR2Pass !== "function") return;
+    var base = getR2Url();
+    var pass = getR2Pass();
+    if (!base) return;
+    if (!pass) {
+      if (interactive) {
+        noteMsg("Isi Password R2 dulu lewat tombol 🔑 Password R2.", 1);
+      } else if (!warnedMissingPass && window.tmaCan && window.tmaCan("canConfig")) {
+        warnedMissingPass = true;
+        noteMsg("Data tersimpan. Isi 🔑 Password R2 agar notifikasi terkirim ke pengguna.");
+      }
+      return;
+    }
+    fetch(base + "/push/send", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Admin-Pass": pass
+      },
+      body: JSON.stringify({
+        title: meta.title || "TMA Contraktor",
+        body: meta.body || "Ada pembaruan data proyek dari Admin.",
+        url: "/TMA-admin/",
+        tag: meta.tag || "tma-update"
+      })
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (interactive) {
+          if (j && j.ok) noteMsg("Notifikasi terkirim ke " + (j.sent || 0) + " perangkat.");
+          else noteMsg((j && j.error) || "Gagal mengirim tes notifikasi.", 1);
+        }
+      })
+      .catch(function () {
+        if (interactive) noteMsg("Gagal menghubungi Worker notifikasi.", 1);
+      });
+  }
+
+  function getActorName() {
+    var r = window.tmaAuth && window.tmaAuth().role;
+    if (r === "admin1") return "Edo Gunawan";
+    if (r === "admin2") return "Hafis";
+    return "Admin";
+  }
+
+  function getModuleLabel() {
+    try {
+      if (typeof tn === "function") {
+        var name = tn();
+        if (name) return name;
+      }
+    } catch (e) {}
+    return "Data Proyek";
+  }
+
+  if (typeof doSave === "function") {
+    var origDoSave = doSave;
+    doSave = function () {
+      var isEdit = (typeof edit === "number" && edit >= 0);
+      lastUserAction = {
+        verb: isEdit ? "memperbarui" : "menambah",
+        mod: getModuleLabel(),
+        tag: "tma-" + (typeof cur === "string" && cur ? cur : "update")
+      };
+      return origDoSave.apply(this, arguments);
+    };
+  }
+
+  if (typeof paid === "function") {
+    var origPaid = paid;
+    paid = function () {
+      lastUserAction = { verb: "menandai lunas", mod: "Tagihan", tag: "tma-tagihan" };
+      return origPaid.apply(this, arguments);
+    };
+  }
+
+  if (typeof del === "function") {
+    var origDel = del;
+    del = function () {
+      lastUserAction = { verb: "menghapus data di", mod: getModuleLabel(), tag: "tma-delete" };
+      return origDel.apply(this, arguments);
+    };
+  }
+
+  if (typeof schedulePushToSheets === "function") {
+    var origSchedPush = schedulePushToSheets;
+    schedulePushToSheets = function () {
+      if (window.tmaCan && window.tmaCan("canEdit")) {
+        var act = lastUserAction || { verb: "memperbarui", mod: getModuleLabel(), tag: "tma-update" };
+        lastUserAction = null;
+        pendingPushMeta = {
+          title: "TMA Contraktor",
+          body: getActorName() + " " + act.verb + " " + act.mod + ".",
+          tag: act.tag
+        };
+      }
+      return origSchedPush.apply(this, arguments);
+    };
+  }
+
+  if (typeof pushToSheets === "function") {
+    var origPush = pushToSheets;
+    pushToSheets = function (silent, cb) {
+      var metaToSend = pendingPushMeta;
+      return origPush(silent, function (ok) {
+        if (ok && metaToSend) {
+          if (pendingPushMeta === metaToSend) pendingPushMeta = null;
+          sendPushNow(metaToSend, false);
+        }
+        if (cb) cb(ok);
+      });
+    };
+  }
+
   window.addEventListener("load", function () {
-    navigator.serviceWorker.register("/TMA-admin/service-worker.js", { scope: "/TMA-admin/" })
+    ensurePushUi();
+    getSwReg()
+      .then(function (reg) {
+        if ("Notification" in window && Notification.permission === "granted" && reg.pushManager) {
+          return reg.pushManager.getSubscription().then(function (sub) {
+            paintPushBtn(!!sub);
+            if (sub) syncSubscriptionToWorker(sub).catch(function () {});
+          });
+        }
+      })
       .catch(function (error) { console.warn("TMA PWA belum aktif:", error); });
   });
-}
+})();
 </script>
 </body></html>

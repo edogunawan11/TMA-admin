@@ -2,7 +2,7 @@
  * Network-first untuk halaman aplikasi agar perubahan terbaru tetap tampil.
  * Hanya menyimpan app shell; tidak menyimpan request API/Google Sheets/R2.
  */
-const CACHE_NAME = "tma-contraktor-shell-v3";
+const CACHE_NAME = "tma-contraktor-shell-v4";
 const APP_SHELL = [
   "/TMA-admin/",
   "/TMA-admin/index.html",
@@ -65,4 +65,41 @@ self.addEventListener("fetch", (event) => {
       caches.match(request).then((cached) => cached || fetch(request))
     );
   }
+});
+
+self.addEventListener("push", (event) => {
+  let data = {};
+  if (event.data) {
+    try {
+      data = event.data.json();
+    } catch {
+      data = { body: event.data.text() };
+    }
+  }
+  const title = data.title || "TMA Contraktor";
+  const options = {
+    body: data.body || "Ada pembaruan data proyek dari Admin.",
+    icon: "/TMA-admin/icons/icon-192.png",
+    badge: "/TMA-admin/icons/icon-192.png",
+    tag: data.tag || "tma-update",
+    renotify: true,
+    data: { url: data.url || "/TMA-admin/" }
+  };
+  event.waitUntil(self.registration.showNotification(title, options));
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const targetPath = (event.notification && event.notification.data && event.notification.data.url) || "/TMA-admin/";
+  const targetUrl = new URL(targetPath, self.location.origin).href;
+  event.waitUntil(
+    clients.matchAll({ type: "window", includeUncontrolled: true }).then((windowClients) => {
+      for (const client of windowClients) {
+        if (client.url.startsWith(self.location.origin + "/TMA-admin") && "focus" in client) {
+          return client.focus();
+        }
+      }
+      if (clients.openWindow) return clients.openWindow(targetUrl);
+    })
+  );
 });
