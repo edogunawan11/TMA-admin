@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#e8791a"/>
+  <text x="256" y="274" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-weight="800" font-size="148" fill="#ffffff" letter-spacing="4">TMA</text>
+  <rect x="112" y="336" width="288" height="32" rx="16" fill="#ffffff"/>
+</svg>

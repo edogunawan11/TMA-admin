@@ -2,6 +2,15 @@
 <html lang="id"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#e8791a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="TMA">
+<link rel="manifest" href="/TMA-admin/manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="/TMA-admin/icons/icon-192.png">
+<link rel="icon" type="image/svg+xml" href="/TMA-admin/icons/tma-icon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="/TMA-admin/icons/apple-touch-icon.png">
 <title>TMA Contraktor — Administrasi Lapangan &amp; Proyek (Sync v3)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
@@ -6163,4 +6172,13 @@ function renderRekapBbm() {
     pullFromSheets(true);
   }, 60000);
 })();</script>
+<script>
+/* TMA Contraktor PWA: pendaftaran service worker pada GitHub Pages */
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("/TMA-admin/service-worker.js", { scope: "/TMA-admin/" })
+      .catch(function (error) { console.warn("TMA PWA belum aktif:", error); });
+  });
+}
+</script>
 </body></html>
