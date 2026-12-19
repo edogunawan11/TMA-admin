@@ -2271,6 +2271,19 @@ body.bbm-rekap-mode #tWrap, body.bbm-rekap-mode #ft, body.bbm-rekap-mode #bbmScu
 #bbmRekapBox .tot td { font-weight: 700; border-top: 2px solid var(--bd-strong, #555); }
 @media print { #bbmModeBar { display: none !important; } }
 </style>
+<style id="tmaHeaderHp">
+/* Header HP: judul "TMA Contraktor" tidak boleh tertutup ikon */
+@media screen and (max-width:700px){
+  .topbar{flex-wrap:wrap !important;row-gap:6px !important}
+  .topbar .mob-brand{flex:0 0 auto !important;min-width:max-content !important;gap:7px !important}
+  .topbar .mob-brand img{height:28px !important}
+  .topbar .mob-brand b{white-space:nowrap !important;font-size:13px !important;overflow:visible !important}
+  .top-right{gap:3px !important;margin-left:auto !important;flex:0 0 auto !important}
+  .top-right .btn,.top-right .bell-btn{width:32px !important;height:32px !important;border-radius:9px !important}
+  #syncBtn::before,#topPdf::before,#tmaPushBtn::before{font-size:15px !important}
+  .top-right .bell-btn{font-size:15px !important}
+}
+</style>
 </head><body class="">
 
 <div class="app">
@@ -5910,45 +5923,69 @@ function renderRekapBbm() {
     bg.innerHTML =
       '<div id="tmaLoginBox" role="dialog" aria-modal="true" aria-labelledby="tmaLoginTtl">' +
       '<h3 id="tmaLoginTtl">🔑 Login</h3>' +
-      '<p>Tanpa login, Anda hanya bisa melihat data.</p>' +
-      '<label for="tmaLoginUser">Pengguna</label>' +
-      '<select id="tmaLoginUser"><option value="admin1">Edo Gunawan (Admin 1)</option><option value="admin2">Hafis (Admin 2)</option></select>' +
+      '<p>Pilih akun. Pengguna biasa tidak perlu password dan hanya bisa melihat data.</p>' +
+      '<label for="tmaLoginUser">Login sebagai</label>' +
+      '<select id="tmaLoginUser"><option value="admin1">Edo Gunawan (Admin 1)</option><option value="admin2">Hafis (Admin 2)</option><option value="staff">Pengguna (Lihat Saja)</option></select>' +
+      '<div id="tmaPwWrap">' +
       '<label for="tmaLoginPw">Password</label>' +
       '<input id="tmaLoginPw" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off">' +
       '<label class="tma-show"><input type="checkbox" id="tmaLoginShow"> Tampilkan password</label>' +
+      '</div>' +
       '<div id="tmaLoginErr" role="alert"></div>' +
       '<div class="tma-lrow"><button type="button" id="tmaLoginCancel">Batal</button><button type="button" class="pri" id="tmaLoginGo">Masuk</button></div>' +
       '</div>';
     document.body.appendChild(bg);
-    bg.onclick = function(e) { if (e.target === bg) tutupLogin(); };
+    bg.onclick = function(e) { if (e.target === bg && !gateMode) tutupLogin(); };
+    $("tmaLoginUser").onchange = aturForm;
     $("tmaLoginCancel").onclick = tutupLogin;
     $("tmaLoginGo").onclick = submitLogin;
     $("tmaLoginPw").onkeydown = function(e) { if (e.key === "Enter") submitLogin(); };
     $("tmaLoginShow").onchange = function() { $("tmaLoginPw").type = this.checked ? "text" : "password"; };
-    document.addEventListener("keydown", function(e) { if (e.key === "Escape" && !bg.hidden) tutupLogin(); });
+    document.addEventListener("keydown", function(e) { if (e.key === "Escape" && !bg.hidden && !gateMode) tutupLogin(); });
     return bg;
   }
 
-  function openLogin(role) {
+  var gateMode = false;
+  var GATE_KEY = "tmaGateOkV1";
+  function aturForm() {
+    var staff = $("tmaLoginUser").value === "staff";
+    $("tmaPwWrap").style.display = staff ? "none" : "";
+    $("tmaLoginGo").textContent = staff ? "Lanjut" : "Masuk";
+    $("tmaLoginErr").textContent = "";
+    if (!staff) setTimeout(function() { $("tmaLoginPw").focus(); }, 30);
+  }
+  function openLogin(role, gate) {
     injectCss();
     var bg = buildModal();
+    gateMode = !!gate;
+    $("tmaLoginCancel").style.display = gateMode ? "none" : "";
+    $("tmaLoginTtl").textContent = gateMode ? "🔑 Selamat datang — silakan login" : "🔑 Login";
     var last = "";
     try { last = localStorage.getItem(LAST_USER_KEY) || ""; } catch (e) {}
-    $("tmaLoginUser").value = (role === "admin1" || role === "admin2") ? role : (last === "admin2" ? "admin2" : "admin1");
+    var awal = (role === "admin1" || role === "admin2") ? role : ((last === "admin1" || last === "admin2") ? last : (gateMode ? "staff" : "admin1"));
+    $("tmaLoginUser").value = awal;
     $("tmaLoginPw").value = "";
     $("tmaLoginPw").type = "password";
     $("tmaLoginShow").checked = false;
     $("tmaLoginErr").textContent = "";
     $("tmaLoginGo").disabled = false;
-    $("tmaLoginGo").textContent = "Masuk";
+    aturForm();
     bg.hidden = false;
-    setTimeout(function() { $("tmaLoginPw").focus(); }, 30);
   }
-  function tutupLogin() { var bg = $("tmaLoginBg"); if (bg) bg.hidden = true; }
+  function tutupLogin() { var bg = $("tmaLoginBg"); if (bg) bg.hidden = true; gateMode = false; }
 
   function submitLogin() {
     var role = $("tmaLoginUser").value, pw = $("tmaLoginPw").value;
     var err = $("tmaLoginErr"), go = $("tmaLoginGo");
+    if (role === "staff") {
+      clearRoleSession();
+      try { sessionStorage.setItem(GATE_KEY, "1"); } catch (e) {}
+      tutupLogin();
+      applyRoleUI();
+      note("Masuk sebagai Pengguna (lihat saja).");
+      if (window.tmaAutoPush) window.tmaAutoPush();
+      return;
+    }
     if (!pw) { err.textContent = "Isi password dulu."; $("tmaLoginPw").focus(); return; }
     var gas = getGasUrl();
     if (!gas) { err.textContent = "Belum terhubung ke server. Isi URL Google Sheets di panel Koneksi dulu."; return; }
@@ -5979,11 +6016,13 @@ function renderRekapBbm() {
         if (j.r2Pass && typeof R2_PASS_KEY !== "undefined") {
           try { localStorage.setItem(R2_PASS_KEY, j.r2Pass); localStorage.setItem(R2_AUTO_KEY, "1"); } catch (e) {}
         }
+        try { sessionStorage.setItem(GATE_KEY, "1"); } catch (e) {}
         tutupLogin();
         applyRoleUI();
         if (typeof checkR2Health === "function") checkR2Health(true);
         if (typeof pullFromSheets === "function") pullFromSheets(true);
         note("Berhasil masuk sebagai " + PEOPLE[r].nama);
+        if (window.tmaAutoPush) window.tmaAutoPush();
       })
       .catch(function() {
         go.disabled = false;
@@ -6159,6 +6198,12 @@ function renderRekapBbm() {
   loadRoleSession();
   if (curRole.role === "staff") bersihkanR2Auto();
   applyRoleUI();
+  /* Layar login muncul pertama kali saat aplikasi dibuka */
+  (function() {
+    var sudah = false;
+    try { sudah = !!sessionStorage.getItem(GATE_KEY); } catch (e) {}
+    if (curRole.role === "staff" && !sudah && !setupMode()) openLogin(null, true);
+  })();
 })();
 </script>
 <script>(function modeOnline() {
@@ -6449,6 +6494,38 @@ function renderRekapBbm() {
     };
   }
 
+  function autoEnablePush() {
+    try { if (sessionStorage.getItem("tmaAutoPushAsked")) return; sessionStorage.setItem("tmaAutoPushAsked", "1"); } catch (e) {}
+    var isIos = /iPad|iPhone|iPod/.test(navigator.userAgent || "") || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    var isStandalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true;
+    if (isIos && !isStandalone) return;
+    if (!("Notification" in window) || !("PushManager" in window) || !("serviceWorker" in navigator)) return;
+    if (Notification.permission === "denied") return;
+    var base = typeof getR2Url === "function" ? getR2Url() : "";
+    if (!base) return;
+    getSwReg().then(function (reg) {
+      return reg.pushManager.getSubscription().then(function (existing) {
+        if (existing) { paintPushBtn(true); return syncSubscriptionToWorker(existing); }
+        var ask = Notification.permission === "granted" ? Promise.resolve("granted") : Notification.requestPermission();
+        return Promise.resolve(ask).then(function (perm) {
+          if (perm !== "granted") return;
+          return fetch(base + "/push/public-key", { cache: "no-store" })
+            .then(function (r) { return r.json(); })
+            .then(function (j) {
+              if (!j || !j.ok || !j.publicKey) throw new Error("Push belum aktif di Worker.");
+              return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(j.publicKey) });
+            })
+            .then(function (sub) {
+              return syncSubscriptionToWorker(sub).then(function (res) {
+                if (res && res.ok) { paintPushBtn(true); noteMsg("Notifikasi aktif di perangkat ini."); }
+              });
+            });
+        });
+      });
+    }).catch(function () {});
+  }
+  window.tmaAutoPush = autoEnablePush;
+
   window.addEventListener("load", function () {
     ensurePushUi();
     getSwReg()
@@ -6461,6 +6538,63 @@ function renderRekapBbm() {
         }
       })
       .catch(function (error) { console.warn("TMA PWA belum aktif:", error); });
+  });
+})();
+</script>
+<script id="tmaBackNav">
+/* Tombol kembali HP: kembali ke halaman sebelumnya (bukan langsung keluar aplikasi) */
+(function () {
+  if (!window.history || !history.pushState || typeof go !== "function") return;
+  var depth = 0, ignorePop = false, popping = false;
+  function mk(k, d) { return { tma: 1, k: k || "", d: d || 0 }; }
+  function now() { var s = history.state; return (s && s.tma) ? s : null; }
+  function overlay() {
+    var sh = document.getElementById("sheetBg");
+    if (sh && sh.classList.contains("open")) return "sheet";
+    var lg = document.getElementById("tmaLoginBg"), c = document.getElementById("tmaLoginCancel");
+    if (lg && !lg.hidden && c && c.style.display !== "none") return "login";
+    return "";
+  }
+  try {
+    var s0 = now();
+    if (s0 && !s0.base) { history.replaceState(mk("", 0), ""); }
+    else { history.replaceState({ tma: 1, base: 1 }, ""); history.pushState(mk("", 0), ""); }
+  } catch (e) { return; }
+
+  var baseGo = go;
+  go = function (k) {
+    k = k || "";
+    var r = baseGo.apply(this, arguments);
+    if (popping) return r;
+    var s = now(), prev = (s && !s.base) ? s.k : "";
+    if (k === prev) return r;
+    try {
+      if (k === "") {
+        if (depth > 0) { var n = depth; depth = 0; ignorePop = true; history.go(-n); }
+      } else {
+        depth += 1;
+        history.pushState(mk(k, depth), "");
+      }
+    } catch (e) {}
+    return r;
+  };
+
+  window.addEventListener("popstate", function (e) {
+    if (ignorePop) { ignorePop = false; return; }
+    var s = e.state;
+    if (!s || !s.tma) return;
+    var ov = overlay();
+    if (ov) {
+      if (ov === "sheet") document.getElementById("sheetBg").classList.remove("open");
+      else document.getElementById("tmaLoginCancel").click();
+      ignorePop = true;
+      history.go(1);
+      return;
+    }
+    if (s.base) { history.back(); return; }
+    depth = s.d || 0;
+    popping = true;
+    try { go(s.k); } finally { popping = false; }
   });
 })();
 </script>
