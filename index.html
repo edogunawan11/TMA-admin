@@ -6598,4 +6598,62 @@ function renderRekapBbm() {
   });
 })();
 </script>
+<script id="tmaInstall">
+/* Banner "Pasang aplikasi": satu ketukan tanpa menu titik tiga */
+(function () {
+  var KEY = "tmaInstallDismissV1", deferred = null, bar = null;
+  function standalone() {
+    return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true;
+  }
+  if (standalone()) return;
+  try { if (Date.now() - (Number(localStorage.getItem(KEY)) || 0) < 7 * 864e5) return; } catch (e) {}
+  var isIos = /iPad|iPhone|iPod/.test(navigator.userAgent || "") || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+  function hide(simpan) {
+    if (bar && bar.parentNode) bar.parentNode.removeChild(bar);
+    bar = null;
+    if (simpan) { try { localStorage.setItem(KEY, String(Date.now())); } catch (e) {} }
+  }
+  function show(teks, tombol, aksi) {
+    if (bar) return;
+    var st = document.getElementById("tmaInstallCss");
+    if (!st) {
+      st = document.createElement("style");
+      st.id = "tmaInstallCss";
+      st.textContent = "#tmaInstallBar{position:fixed;left:12px;right:12px;bottom:88px;z-index:9000;max-width:440px;margin:0 auto;background:#1c1917;color:#fff;border-radius:14px;padding:12px 12px 12px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 10px 30px rgba(0,0,0,.35);font-size:13px;line-height:1.35}" +
+        "#tmaInstallBar span{flex:1}#tmaInstallBar button{border:0;border-radius:10px;font:inherit;font-weight:700;cursor:pointer}" +
+        "#tmaInstallBar .go{background:#e8791a;color:#fff;padding:9px 14px}#tmaInstallBar .x{background:transparent;color:#a8a29e;font-size:18px;padding:4px 8px}" +
+        "@media (min-width:961px){#tmaInstallBar{bottom:20px}}";
+      document.head.appendChild(st);
+    }
+    bar = document.createElement("div");
+    bar.id = "tmaInstallBar";
+    var t = document.createElement("span"); t.textContent = teks;
+    var g = document.createElement("button"); g.type = "button"; g.className = "go"; g.textContent = tombol;
+    var x = document.createElement("button"); x.type = "button"; x.className = "x"; x.textContent = "✕"; x.title = "Tutup";
+    g.onclick = aksi;
+    x.onclick = function () { hide(true); };
+    bar.appendChild(t); bar.appendChild(g); bar.appendChild(x);
+    document.body.appendChild(bar);
+  }
+
+  window.addEventListener("beforeinstallprompt", function (e) {
+    e.preventDefault();
+    deferred = e;
+    show("Pasang aplikasi TMA di HP Anda agar bisa dibuka seperti aplikasi biasa.", "Pasang", function () {
+      if (!deferred) return;
+      deferred.prompt();
+      var d = deferred; deferred = null;
+      Promise.resolve(d.userChoice).then(function (c) { hide(!(c && c.outcome === "accepted")); }, function () { hide(false); });
+    });
+  });
+  window.addEventListener("appinstalled", function () { hide(false); });
+
+  if (isIos) {
+    setTimeout(function () {
+      show("Di iPhone: ketuk tombol Bagikan (kotak dengan panah ke atas), lalu pilih Tambah ke Layar Utama.", "Mengerti", function () { hide(true); });
+    }, 2500);
+  }
+})();
+</script>
 </body></html>
