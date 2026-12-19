@@ -2448,6 +2448,7 @@ body.bbm-rekap-mode #tWrap, body.bbm-rekap-mode #ft, body.bbm-rekap-mode #bbmScu
         <div class="filter-bar">
           <input id="q" type="search" placeholder="🔍 Cari data...">
           <span id="dr">Dari <input type="date" id="d1"> s/d <input type="date" id="d2"></span>
+          <select id="fSup" title="Filter berdasarkan supplier" style="display:none"><option value="">Semua supplier</option></select>
           <span class="sp"></span>
           <button class="btn" id="bak" title="Backup semua data ke JSON (ke folder terpilih jika tersedia)">☁️ Backup</button>
           <button class="btn" id="pickDir" title="Pilih atau ganti folder penyimpanan backup JSON">📁 Folder Backup</button>
@@ -3187,6 +3188,7 @@ function go(k) {
   if ($("q")) $("q").value = "";
   if ($("d1")) $("d1").value = "";
   if ($("d2")) $("d2").value = "";
+  if ($("fSup")) $("fSup").value = "";
   if (k) form();
   draw();
   window.scrollTo(0, 0);
@@ -4072,6 +4074,7 @@ function view() {
     if (!r || typeof r !== "object") return;
     var rowDate = dk ? sTrim(r[dk]) : "";
     if (q && JSON.stringify(r).toLowerCase().indexOf(q) < 0) return;
+    if (cur == "material_alam" && $("fSup") && $("fSup").value && sTrim(r.sup).toLowerCase() !== $("fSup").value.toLowerCase()) return;
     if (a && rowDate && rowDate < a) return;
     if (b && rowDate && rowDate > b) return;
     o.i.push(i);
@@ -4425,6 +4428,29 @@ function draw() {
   var c = !!V[cur];
   if ($("dr")) $("dr").style.display = c ? "none" : "flex";
   if ($("q")) $("q").style.display = c && cur !== "stok" ? "none" : "";
+  fillSupFilter();
+}
+
+/* Filter supplier khusus Material Alam */
+function fillSupFilter() {
+  var el = $("fSup");
+  if (!el) return;
+  if (cur !== "material_alam") { el.style.display = "none"; el.value = ""; return; }
+  var list = ["NURDIN", "AZZAM"], seen = {};
+  names("supplier").forEach(function(n) { list.push(n); });
+  (D.material_alam || []).forEach(function(r) { if (r && sTrim(r.sup)) list.push(sTrim(r.sup)); });
+  var opts = [];
+  list.forEach(function(n) {
+    var key = sTrim(n).toLowerCase();
+    if (!key || seen[key]) return;
+    seen[key] = 1;
+    opts.push(sTrim(n));
+  });
+  opts.sort(function(x, y) { return x.localeCompare(y); });
+  var keep = el.value;
+  el.innerHTML = "<option value=''>Semua supplier</option>" + opts.map(function(o) { return "<option value=\"" + esc(o) + "\">" + esc(o) + "</option>"; }).join("");
+  if (keep && opts.some(function(o) { return o.toLowerCase() === keep.toLowerCase(); })) el.value = keep;
+  el.style.display = "";
 }
 
 async function doSave() {
@@ -4565,6 +4591,7 @@ if ($("f")) {
 if ($("q")) $("q").oninput = function() { table(); };
 if ($("d1")) $("d1").oninput = function() { draw(); };
 if ($("d2")) $("d2").oninput = function() { draw(); };
+if ($("fSup")) $("fSup").onchange = function() { draw(); };
 
 if ($("gSearch")) {
   $("gSearch").addEventListener("keydown", function(e) {
