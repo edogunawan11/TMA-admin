@@ -3585,9 +3585,23 @@ window.addEventListener("afterprint", function() {
   document.body.classList.remove("printing-dok-service");
 });
 
+/* Jangan reset formulir yang sedang diisi saat data disegarkan otomatis */
+function segarkanForm() {
+  var f = $("f");
+  if (!cur || edit >= 0 || (f && f.dataset.isi)) return;
+  form();
+}
+["focusin", "input", "change"].forEach(function(jenis) {
+  document.addEventListener(jenis, function(e) {
+    var f = $("f");
+    if (f && f.contains(e.target)) f.dataset.isi = "1";
+  });
+});
+
 function form() {
   if (!cur) return;
   var f = $("f"), card = $("formCard"), h = "";
+  f.dataset.isi = "";
   edit = -1;
   draftPdfMeta = null;
   pendingPdfFile = null;
@@ -4797,6 +4811,12 @@ function pullFromSheets(silent, cb) {
         return;
       }
       var hasAnyRemote = false;
+      /* Sedang mengedit baris lama: tunda penerapan data supaya baris tidak tertukar */
+      if (edit >= 0) {
+        setSyncStatus("⏸️ Ditunda (sedang edit)", "");
+        if (cb) cb(false);
+        return;
+      }
       for (var k in M) {
         if (Array.isArray(json.data[k])) {
           D[k] = json.data[k].filter(function(item) { return item && typeof item === "object"; });
@@ -4804,7 +4824,7 @@ function pullFromSheets(silent, cb) {
         }
       }
       save(false, true);
-      if (cur) form();
+      segarkanForm();
       draw();
       setSyncStatus("✅ Tersinkron", "ok");
       if (!silent) toast(hasAnyRemote ? "Data tersinkron dari Google Sheets." : "Terhubung ke Google Sheets (belum ada baris data).");
@@ -5024,7 +5044,7 @@ idbGet("catatanAdmin", function(err, savedRaw) {
         D = normalizeStore(parsed);
         ensureSeedBbm();
         cachedStorageBytes = new Blob([JSON.stringify(D)]).size;
-        if (cur) form();
+        segarkanForm();
         draw();
       }
     } catch (e) {}
@@ -5667,14 +5687,14 @@ function gabungMaterial() {
   (D.material_alam || []).forEach(function(r) {
     if (r.nama === "Limestone" && r.ket === "Lime Stone Batu Kali") { r.nama = "Batu Belah"; r.ket = "Batu Kali"; ubah++; }
   });
-  if (ubah) { save(); if (cur) form(); draw(); }
+  if (ubah) { save(); segarkanForm(); draw(); }
   try {
     if (!localStorage.getItem("tmaLimestone2Nov")) {
       var ada = (D.material_alam || []).filter(function(r) { return r.tgl === "2026-11-02" && r.nama === "Limestone" && sTrim(r.sup).toUpperCase() === "NURDIN"; }).length;
       for (var n = ada; n < 2; n++) D.material_alam.push({ tgl: "2026-11-02", nama: "Limestone", sup: "NURDIN", plat: "", ritasi: 1, armada: "DT", ket: "" });
       localStorage.setItem("tmaLimestone2Nov", "1");
       D.material_alam.sort(function(a, b) { return sStr(a.tgl).localeCompare(sStr(b.tgl)); });
-      if (ada < 2) { save(); if (cur) form(); draw(); }
+      if (ada < 2) { save(); segarkanForm(); draw(); }
     }
   } catch (e) {}
   try {
@@ -5696,7 +5716,7 @@ function gabungMaterial() {
       localStorage.setItem("tmaPasirNurdin1", "1");
       if (baru.length) {
         D.material_alam = (D.material_alam || []).concat(baru).sort(function(a, b) { return sStr(a.tgl).localeCompare(sStr(b.tgl)); });
-        save(); if (cur) form(); draw();
+        save(); segarkanForm(); draw();
       }
     }
   } catch (e) {}
@@ -5720,7 +5740,7 @@ function gabungMaterial() {
   try { localStorage.setItem(F, "1"); } catch (e) {}
   D.material_alam = lama.concat(tambah).sort(function(a, b) { return sStr(a.tgl).localeCompare(sStr(b.tgl)); });
   save();
-  if (cur) form();
+  segarkanForm();
   draw();
 }
 /* ===== Masukkan rekap service dari PDF (sekali saja, tidak dobel) ===== */
@@ -5735,7 +5755,7 @@ function gabungService() {
   if (!tambah.length) return;
   D.service = (D.service || []).concat(tambah);
   save();
-  if (cur) form();
+  segarkanForm();
   draw();
 }
 (function() {
