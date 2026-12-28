@@ -2464,7 +2464,7 @@ body.bbm-rekap-mode #tWrap, body.bbm-rekap-mode #ft, body.bbm-rekap-mode #bbmScu
         <div class="panel bbm-scurve-wrap" id="bbmScurvePanel">
           <div class="panel-hd">
             <h3>📈 Kurva S Pemakaian BBM Mingguan &amp; Detail per Minggu</h3>
-            <span id="bbmScurveMeta">Blok 7 hari</span>
+            <span id="bbmScurveMeta">Maks. 7 hari/blok</span>
           </div>
           <div class="scurve-grid">
             <div>
@@ -5092,19 +5092,25 @@ function computeBbmWeekBuckets(v) {
 
     while (curStart <= maxMs) {
       var curEnd = curStart + (6 * DAY_MS);
+      var displayEnd = Math.min(curEnd, maxMs);
       var bucketItems = [];
+      var daySet = {};
       while (dIdx < datedRows.length && datedRows[dIdx].dayMs <= curEnd) {
         if (datedRows[dIdx].dayMs >= curStart) {
           bucketItems.push(datedRows[dIdx]);
+          daySet[datedRows[dIdx].dayMs] = true;
         }
         dIdx++;
       }
       if (bucketItems.length > 0) {
+        var dayCount = Math.round((displayEnd - curStart) / DAY_MS) + 1;
         weekBuckets.push({
           startMs: curStart,
-          endMs: curEnd,
-          label: fd(fmtIsoFromMs(curStart)) + " s/d " + fd(fmtIsoFromMs(curEnd)),
-          shortLabel: fmtIsoFromMs(curStart).slice(5) + " .. " + fmtIsoFromMs(curEnd).slice(5),
+          endMs: displayEnd,
+          dayCount: dayCount,
+          uniqueDays: Object.keys(daySet).length,
+          label: fd(fmtIsoFromMs(curStart)) + " s/d " + fd(fmtIsoFromMs(displayEnd)),
+          shortLabel: fmtIsoFromMs(curStart).slice(5) + " .. " + fmtIsoFromMs(displayEnd).slice(5),
           items: bucketItems
         });
       }
@@ -5116,6 +5122,8 @@ function computeBbmWeekBuckets(v) {
     weekBuckets.push({
       startMs: null,
       endMs: null,
+      dayCount: null,
+      uniqueDays: 0,
       label: "Tanggal tidak tercatat",
       shortLabel: "Tanpa Tgl",
       items: undatedRows
@@ -5279,7 +5287,7 @@ function renderBbmSCurve(v) {
   }).join("");
 
   detailEl.innerHTML = "<table class='wk-detail-table'>" +
-    "<thead><tr><th>Mgg</th><th>Periode (7 Hari)</th><th style='text-align:right'>Mingguan</th><th style='text-align:right'>Akumulasi</th></tr></thead>" +
+    "<thead><tr><th>Mgg</th><th>Periode</th><th style='text-align:right'>Mingguan</th><th style='text-align:right'>Akumulasi</th></tr></thead>" +
     "<tbody>" + detailRows + "</tbody>" +
     "</table>";
 }
@@ -5325,7 +5333,7 @@ function buildPrintPagesForBbm() {
         "<div class='pt'>MONITORING KURVA &amp; KONSUMSI BBM MINGGUAN</div>" +
         "<div class='ps'>" + esc(per) + "</div>" +
         "<div class='pm'>" +
-          "<div><span>Total periode</span>: " + totalPages + " minggu (blok 7 hari)</div>" +
+          "<div><span>Total periode</span>: " + totalPages + " minggu (maks. 7 hari/blok)</div>" +
           "<div><span>Grand total</span>: " + esc(grandTotalFmt) + "</div>" +
           "<div><span>Filter pencarian</span>: " + esc(q || "-") + "</div>" +
           "<div><span>Dicetak tanggal</span>: " + esc(fd(today())) + "</div>" +
@@ -5338,7 +5346,10 @@ function buildPrintPagesForBbm() {
     var isLast = pIdx === totalPages - 1;
     var weekLtrFmt = (Math.round(wk.weekLtr * 100) / 100).toLocaleString("id-ID") + " L";
 
-    var headerBlock = "<div class='page-badge'>Rincian Mingguan " + (pIdx + 1) + " dari " + totalPages + " — Periode 7 Hari: " + esc(wk.label) + "</div>";
+    var periodText = wk.dayCount
+      ? ("Periode " + wk.dayCount + " Hari: " + esc(wk.label))
+      : esc(wk.label);
+    var headerBlock = "<div class='page-badge'>Rincian Mingguan " + (pIdx + 1) + " dari " + totalPages + " — " + periodText + "</div>";
 
     var bodyRowsHtml = wk.items.map(function(rd) {
       return "<tr>" + rd.cells.map(function(c) { return "<td>" + c + "</td>"; }).join("") + "</tr>";
