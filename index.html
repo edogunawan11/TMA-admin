@@ -5478,11 +5478,12 @@ window.addEventListener("afterprint", clearPrintPages);
         rows.slice(x[0], x[1]).map(function(r) { return r.outerHTML; }).join("") +
         total("TOTAL LEMBAR INI", sub) + (akhir ? total("TOTAL KESELURUHAN", semua) : "") + "</tbody></table>";
       if (akhir) {
+        /* rekap sama persis dengan yang di layar (per suplier) */
+        rekapMutu();
         var sig = document.querySelector("main .mod-only > .sig");
-        html += "<div style='margin-top:14px;break-inside:avoid'><table class='tbl-mat-alam'><thead><tr><th>REKAP PER MATERIAL</th><th>TOTAL</th></tr></thead><tbody>" +
-          Object.keys(rekap).sort().map(function(m) { return "<tr><td>" + esc(m) + "</td><td style='text-align:right'>" + angka(rekap[m]) + "</td></tr>"; }).join("") +
-          "<tr class='ptot'><td style='font-weight:700;background:#fdeedd'>TOTAL</td><td style='text-align:right;font-weight:700;background:#fdeedd'>" + angka(semua) + "</td></tr>" +
-          "</tbody></table></div>" + (sig ? sig.outerHTML : "");
+        html += "<div style='margin-top:14px;break-inside:avoid'>" +
+          $("rekapMutu").innerHTML.replace('class="table-wrap"', "").replace("<table>", "<table class='tbl-mat-alam'>") +
+          "</div>" + (sig ? sig.outerHTML : "");
       }
       html += "</div>";
     });
