@@ -5479,8 +5479,9 @@ window.addEventListener("afterprint", clearPrintPages);
         total("TOTAL LEMBAR INI", sub) + (akhir ? total("TOTAL KESELURUHAN", semua) : "") + "</tbody></table>";
       if (akhir) {
         var sig = document.querySelector("main .mod-only > .sig");
-        html += "<div style='margin-top:14px;break-inside:avoid'><table><thead><tr><th>REKAP PER MATERIAL</th><th>TOTAL</th></tr></thead><tbody>" +
-          Object.keys(rekap).sort().map(function(m) { return "<tr><td>" + esc(m) + "</td><td>" + angka(rekap[m]) + "</td></tr>"; }).join("") +
+        html += "<div style='margin-top:14px;break-inside:avoid'><table class='tbl-mat-alam'><thead><tr><th>REKAP PER MATERIAL</th><th>TOTAL</th></tr></thead><tbody>" +
+          Object.keys(rekap).sort().map(function(m) { return "<tr><td>" + esc(m) + "</td><td style='text-align:right'>" + angka(rekap[m]) + "</td></tr>"; }).join("") +
+          "<tr class='ptot'><td style='font-weight:700;background:#fdeedd'>TOTAL</td><td style='text-align:right;font-weight:700;background:#fdeedd'>" + angka(semua) + "</td></tr>" +
           "</tbody></table></div>" + (sig ? sig.outerHTML : "");
       }
       html += "</div>";
