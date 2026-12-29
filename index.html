@@ -1922,7 +1922,7 @@ body.in-mod .wk-detail-table th {
 
 @media print {
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  aside.sidebar, .topbar, .bottom-nav, .mod-head, .mod-actions, .sum-cards, .form-card, .filter-bar, .note, .x, #toast, #ft {
+  aside.sidebar, .topbar, .bottom-nav, .mod-head, .mod-actions, .sum-cards, .form-card, .filter-bar, .note, .x, #toast, #ft, #tmaLoginBg {
     display: none !important;
   }
   body, body.in-mod { background: #fff !important; color: #000 !important; font-size: 12px; }
@@ -2056,6 +2056,211 @@ body.in-mod table.tbl-mat-alam tbody tr:hover td {
     border-bottom: 1.2px solid #292524 !important;
   }
 }
+
+/* Layout cetak rapi & presisi khusus Material Alam (dipakai saat ukur tinggi & print) */
+.mat-alam-print-scope {
+  font-family: inherit;
+  color: #000;
+  background: #fff;
+}
+.mat-alam-print-scope .po {
+  display: block !important;
+  margin-bottom: 8px !important;
+}
+.mat-alam-print-scope .po .kop {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 7px;
+  border-bottom: 3px solid #e8791a;
+}
+.mat-alam-print-scope .po .kop img { height: 42px !important; }
+.mat-alam-print-scope .po .kop b { display: block; font-size: 18px !important; color: #292524; }
+.mat-alam-print-scope .po .kop small { color: #57534e; font-size: 10px !important; }
+.mat-alam-print-scope .po .pt { text-align: center; font-size: 14px !important; font-weight: 800; letter-spacing: 0.06em; margin: 10px 0 2px !important; }
+.mat-alam-print-scope .po .ps { text-align: center; color: #555; font-size: 10.5px !important; margin-bottom: 6px !important; }
+.mat-alam-print-scope .po .pm { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 18px !important; font-size: 10px !important; margin: 6px 0 8px !important; }
+.mat-alam-print-scope .po .pm span { color: #57534e; display: inline-block; width: 102px; }
+.mat-alam-page-hd {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 9.5px;
+  color: #57534e;
+  font-weight: 600;
+  border-bottom: 1px solid #d6d3d1;
+  padding-bottom: 3px;
+  margin-bottom: 6px;
+}
+.mat-alam-page-hd.first {
+  justify-content: flex-end;
+  border-bottom: 0;
+  padding-bottom: 0;
+  margin-bottom: 2px;
+}
+.mat-alam-print-scope table.mat-alam-print,
+#printPages .print-page table.mat-alam-print {
+  width: 100% !important;
+  table-layout: fixed !important;
+  border-collapse: collapse !important;
+  border: 1px solid #44403c !important;
+  margin: 0 !important;
+}
+.mat-alam-print-scope table.mat-alam-print th,
+#printPages .print-page table.mat-alam-print th {
+  background: #292524 !important;
+  color: #fff !important;
+  border: 1px solid #57534e !important;
+  font-size: 9.5px !important;
+  line-height: 1.2 !important;
+  padding: 5px 4px !important;
+  text-align: center !important;
+  vertical-align: middle !important;
+  font-weight: 700 !important;
+  white-space: nowrap !important;
+}
+.mat-alam-print-scope table.mat-alam-print th.sub-th,
+#printPages .print-page table.mat-alam-print th.sub-th {
+  font-size: 9px !important;
+  padding: 3px 4px !important;
+}
+.mat-alam-print-scope table.mat-alam-print td,
+#printPages .print-page table.mat-alam-print td {
+  border: 1px solid #78716c !important;
+  font-size: 9.5px !important;
+  line-height: 1.26 !important;
+  padding: 3.5px 5px !important;
+  vertical-align: middle !important;
+  color: #000 !important;
+  background: #fff !important;
+  word-break: break-word;
+}
+.mat-alam-print-scope table.mat-alam-print tbody tr:nth-child(even) td,
+#printPages .print-page table.mat-alam-print tbody tr:nth-child(even) td {
+  background: #faf6f3 !important;
+}
+.mat-alam-print-scope table.mat-alam-print tbody tr,
+#printPages .print-page table.mat-alam-print tbody tr {
+  break-inside: avoid !important;
+  page-break-inside: avoid !important;
+}
+.mat-alam-print-scope table.mat-alam-print td:nth-child(1),
+#printPages .print-page table.mat-alam-print td:nth-child(1),
+.mat-alam-print-scope table.mat-alam-print td:nth-child(2),
+#printPages .print-page table.mat-alam-print td:nth-child(2),
+.mat-alam-print-scope table.mat-alam-print td:nth-child(5),
+#printPages .print-page table.mat-alam-print td:nth-child(5),
+.mat-alam-print-scope table.mat-alam-print td:nth-child(6),
+#printPages .print-page table.mat-alam-print td:nth-child(6),
+.mat-alam-print-scope table.mat-alam-print td:nth-child(7),
+#printPages .print-page table.mat-alam-print td:nth-child(7) {
+  text-align: center !important;
+  white-space: nowrap !important;
+}
+.mat-alam-print-scope table.mat-alam-print td:nth-child(3),
+#printPages .print-page table.mat-alam-print td:nth-child(3),
+.mat-alam-print-scope table.mat-alam-print td:nth-child(8),
+#printPages .print-page table.mat-alam-print td:nth-child(8) {
+  text-align: left !important;
+}
+.mat-alam-print-scope table.mat-alam-print td:nth-child(4),
+#printPages .print-page table.mat-alam-print td:nth-child(4) {
+  text-align: center !important;
+}
+.mat-alam-print-scope table.mat-alam-print td:nth-child(6),
+#printPages .print-page table.mat-alam-print td:nth-child(6) {
+  font-weight: 600 !important;
+}
+.mat-alam-print-scope table.mat-alam-print td .badge,
+#printPages .print-page table.mat-alam-print td .badge {
+  font-size: 8.5px !important;
+  padding: 1px 5px !important;
+  line-height: 1.2 !important;
+  border-radius: 3px !important;
+}
+.mat-alam-print-scope table.mat-alam-print tbody tr.ptot td,
+#printPages .print-page table.mat-alam-print tbody tr.ptot td {
+  background: #fdeedd !important;
+  color: #000 !important;
+  font-weight: 700 !important;
+  font-size: 10px !important;
+  text-align: right !important;
+  padding: 5px 8px !important;
+  border-top: 1.5px solid #292524 !important;
+  border-bottom: 1.5px solid #292524 !important;
+  white-space: nowrap !important;
+}
+.mat-alam-print-scope table.mat-alam-print tbody tr.ptot.grand td,
+#printPages .print-page table.mat-alam-print tbody tr.ptot.grand td {
+  background: #fed7aa !important;
+  font-weight: 800 !important;
+  font-size: 10.5px !important;
+  border-top: 2px solid #292524 !important;
+  border-bottom: 2px solid #292524 !important;
+}
+.mat-alam-rekap-title {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #292524;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin: 0 0 5px;
+}
+.mat-alam-print-scope table.mat-alam-rekap-print,
+#printPages .print-page table.mat-alam-rekap-print {
+  width: 100% !important;
+  border-collapse: collapse !important;
+  border: 1px solid #44403c !important;
+}
+.mat-alam-print-scope table.mat-alam-rekap-print th,
+#printPages .print-page table.mat-alam-rekap-print th {
+  background: #292524 !important;
+  color: #fff !important;
+  border: 1px solid #57534e !important;
+  font-size: 9.5px !important;
+  padding: 5px 7px !important;
+  text-align: center !important;
+}
+.mat-alam-print-scope table.mat-alam-rekap-print th:first-child,
+#printPages .print-page table.mat-alam-rekap-print th:first-child {
+  text-align: left !important;
+}
+.mat-alam-print-scope table.mat-alam-rekap-print td,
+#printPages .print-page table.mat-alam-rekap-print td {
+  border: 1px solid #78716c !important;
+  font-size: 9.5px !important;
+  padding: 4px 7px !important;
+  text-align: center !important;
+  color: #000 !important;
+  background: #fff !important;
+}
+.mat-alam-print-scope table.mat-alam-rekap-print td:first-child,
+#printPages .print-page table.mat-alam-rekap-print td:first-child {
+  text-align: left !important;
+  font-weight: 600 !important;
+}
+.mat-alam-print-scope table.mat-alam-rekap-print tbody tr:nth-child(even) td,
+#printPages .print-page table.mat-alam-rekap-print tbody tr:nth-child(even) td {
+  background: #faf6f3 !important;
+}
+.mat-alam-print-scope table.mat-alam-rekap-print tbody tr.rekap-total td,
+#printPages .print-page table.mat-alam-rekap-print tbody tr.rekap-total td {
+  background: #fdeedd !important;
+  font-weight: 800 !important;
+  border-top: 1.5px solid #292524 !important;
+  border-bottom: 1.5px solid #292524 !important;
+}
+.mat-alam-print-scope .sig {
+  display: flex !important;
+  justify-content: space-between;
+  text-align: center;
+  margin-top: 22px !important;
+  font-size: 10.5px;
+  break-inside: avoid;
+}
+.mat-alam-print-scope .sig div { width: 190px; }
+.mat-alam-print-scope .sig i { display: block; height: 50px !important; }
+.mat-alam-print-scope .sig b { border-top: 1px solid #222; display: block; padding-top: 3px; }
 
 /* Rekap Timesheet Per Bulan — tambahan terpisah, tidak mengubah tabel rekap utama */
 .rekap-ts-bulanan {
@@ -5449,44 +5654,175 @@ window.addEventListener("afterprint", clearPrintPages);
     while ((n = w.nextNode())) ganti(n, tglCetak(n.nodeValue));
   }
 
-  /* Material Alam: total per lembar, total keseluruhan + rekap di lembar terakhir */
+  /* Material Alam: potong halaman otomatis sesuai tinggi nyata A4 agar rapi & tidak pernah kepotong */
   function halamanAlam() {
     var v = view(), box = $("printPages"), t = $("t");
     if (!box || !v.i.length || !t.tHead || !t.tBodies[0]) return;
-    var rows = Array.prototype.slice.call(t.tBodies[0].rows), foot = t.querySelector("tfoot td");
-    var kolom = foot ? foot.colSpan : v.h.length;
     var data = function(i) { return (D.material_alam || [])[i] || {}; };
     var angka = function(n) { return (Math.round(n * 100) / 100).toLocaleString("id-ID") + " ritasi"; };
-    var total = function(label, n) {
-      return "<tr class='ptot'><td colspan='" + kolom + "' style='text-align:right;font-weight:700;background:#fdeedd;border-top:2px solid #292524'>" + label + ": " + angka(n) + "</td></tr>";
+    var colgroup = "<colgroup>" +
+      "<col style='width:5%'>" +
+      "<col style='width:12%'>" +
+      "<col style='width:14%'>" +
+      "<col style='width:11%'>" +
+      "<col style='width:13%'>" +
+      "<col style='width:7%'>" +
+      "<col style='width:9%'>" +
+      "<col style='width:29%'>" +
+      "</colgroup>";
+
+    /* Salin thead & baris tanpa kolom aksi (.x), pendekkan tanggal agar tinggi akurat saat diukur */
+    var theadClone = t.tHead.cloneNode(true);
+    Array.prototype.forEach.call(theadClone.querySelectorAll(".x"), function(el) { el.remove(); });
+    var theadHtml = theadClone.outerHTML;
+    var kolom = 8;
+
+    var cleanRows = Array.prototype.slice.call(t.tBodies[0].rows).map(function(r) {
+      var tr = r.cloneNode(true);
+      Array.prototype.forEach.call(tr.querySelectorAll(".x"), function(el) { el.remove(); });
+      var w = document.createTreeWalker(tr, NodeFilter.SHOW_TEXT), tn;
+      while ((tn = w.nextNode())) tn.nodeValue = tglCetak(tn.nodeValue);
+      return tr.outerHTML;
+    });
+
+    var totalRow = function(label, n, isGrand) {
+      return "<tr class='ptot" + (isGrand ? " grand" : "") + "'><td colspan='" + kolom + "'>" + label + ": " + angka(n) + "</td></tr>";
     };
-    var potong = [], p = 0, n = 18; /* lembar 1 lebih sedikit karena ada kop */
-    while (p < rows.length) { potong.push([p, Math.min(p + n, rows.length)]); p += n; n = 22; }
-    var semua = 0, rekap = {};
-    v.i.forEach(function(i) {
-      var r = data(i), nama = sTrim(r.nama) || "-";
-      semua += fNum(r.ritasi);
-      rekap[nama] = (rekap[nama] || 0) + fNum(r.ritasi);
-    });
-    var html = "<style>@media print{#printPages .print-page td{padding-top:5px !important;padding-bottom:5px !important}}</style>";
-    potong.forEach(function(x, k) {
-      var akhir = k === potong.length - 1;
-      var sub = v.i.slice(x[0], x[1]).reduce(function(a, i) { return a + fNum(data(i).ritasi); }, 0);
-      html += "<div class='print-page" + (akhir ? " last-page" : "") + "'>" +
-        (k === 0 ? "<div class='po' style='display:block'>" + $("ph").innerHTML + "</div>" : "") +
-        "<table class='tbl-mat-alam'>" + t.tHead.outerHTML + "<tbody>" +
-        rows.slice(x[0], x[1]).map(function(r) { return r.outerHTML; }).join("") +
-        total("TOTAL LEMBAR INI", sub) + (akhir ? total("TOTAL KESELURUHAN", semua) : "") + "</tbody></table>";
-      if (akhir) {
-        /* rekap sama persis dengan yang di layar (per suplier) */
-        rekapMutu();
-        var sig = document.querySelector("main .mod-only > .sig");
-        html += "<div style='margin-top:14px;break-inside:avoid'>" +
-          $("rekapMutu").innerHTML.replace('class="table-wrap"', "").replace("<table>", "<table class='tbl-mat-alam'>") +
-          "</div>" + (sig ? sig.outerHTML : "");
+
+    var semua = 0;
+    v.i.forEach(function(i) { semua += fNum(data(i).ritasi); });
+
+    rekapMutu();
+    var rekapRaw = $("rekapMutu") ? $("rekapMutu").innerHTML : "";
+    var rekapHtml = "";
+    if (rekapRaw) {
+      var tmpRek = document.createElement("div");
+      tmpRek.innerHTML = rekapRaw;
+      var rekTbl = tmpRek.querySelector("table");
+      if (rekTbl) {
+        rekTbl.className = "mat-alam-rekap-print";
+        var rekRows = rekTbl.querySelectorAll("tbody tr");
+        if (rekRows.length) {
+          rekRows[rekRows.length - 1].classList.add("rekap-total");
+          rekRows[rekRows.length - 1].removeAttribute("style");
+        }
+        rekapHtml = "<div class='mat-alam-rekap-title'>Rekapitulasi Material Alam per Suplier (Ritasi)</div>" + rekTbl.outerHTML;
       }
-      html += "</div>";
+    }
+    var sigEl = document.querySelector("main .mod-only > .sig");
+    var sigHtml = sigEl ? sigEl.outerHTML : "";
+    var closingHtml = (rekapHtml || sigHtml)
+      ? ("<div class='mat-alam-closing' style='margin-top:14px;break-inside:avoid'>" + rekapHtml + sigHtml + "</div>")
+      : "";
+    var kopHtml = $("ph") ? ("<div class='po' style='display:block'>" + $("ph").innerHTML + "</div>") : "";
+
+    /* Ukur tinggi nyata tiap komponen pada lebar cetak A4 portrait (186mm x 267mm) */
+    var probe = document.createElement("div");
+    probe.className = "mat-alam-print-scope";
+    probe.style.cssText = "position:fixed;left:-10000px;top:0;width:186mm;visibility:hidden;pointer-events:none;z-index:-1;box-sizing:border-box";
+    var ruler = document.createElement("div");
+    ruler.style.cssText = "width:1px;height:267mm;position:absolute;left:0;top:0";
+    probe.appendChild(ruler);
+
+    var pages = [];
+    var closingOnSeparatePage = false;
+
+    try {
+      document.body.appendChild(probe);
+      var pageH = ruler.getBoundingClientRect().height || 1009;
+      var SAFE_H = Math.max(400, Math.floor(pageH * 0.93)); /* buffer aman 7% anti overflow */
+
+      probe.innerHTML = "<div class='mat-alam-page-hd first'><span>Lembar 1 dari 99</span></div>" + kopHtml;
+      var kopBlockH = Math.ceil(probe.getBoundingClientRect().height) + 4;
+
+      probe.innerHTML = "<div class='mat-alam-page-hd'><span>Laporan Material Alam</span><span>Lembar 2 dari 99</span></div>";
+      var badgeH = Math.ceil(probe.getBoundingClientRect().height) + 2;
+
+      probe.innerHTML = "<table class='mat-alam-print'>" + colgroup + theadHtml + "<tbody>" +
+        cleanRows.join("") +
+        totalRow("TOTAL LEMBAR INI", semua, false) +
+        totalRow("TOTAL KESELURUHAN", semua, true) +
+        "</tbody></table>";
+      var pTbl = probe.querySelector("table");
+      var headH = Math.ceil(pTbl.tHead.getBoundingClientRect().height) + 2;
+      var allTrs = Array.prototype.slice.call(pTbl.tBodies[0].rows);
+      var rowHeights = allTrs.slice(0, cleanRows.length).map(function(tr) {
+        return Math.ceil(tr.getBoundingClientRect().height);
+      });
+      var totRowH = Math.ceil(allTrs[cleanRows.length].getBoundingClientRect().height) + 2;
+      var grandRowH = Math.ceil(allTrs[cleanRows.length + 1].getBoundingClientRect().height) + 2;
+
+      var closingH = 0;
+      if (closingHtml) {
+        probe.innerHTML = closingHtml;
+        closingH = Math.ceil(probe.getBoundingClientRect().height) + 14;
+      }
+
+      /* Kemas baris per halaman berdasarkan tinggi aktual */
+      var idx = 0;
+      while (idx < cleanRows.length) {
+        var isFirst = pages.length === 0;
+        var overhead = (isFirst ? kopBlockH : badgeH) + headH + totRowH;
+        var avail = SAFE_H - overhead;
+        var start = idx, used = 0;
+        while (idx < cleanRows.length) {
+          var rh = rowHeights[idx] || 18;
+          if (idx > start && used + rh > avail) break;
+          used += rh;
+          idx++;
+        }
+        pages.push({ start: start, end: idx, used: used, overhead: overhead });
+      }
+
+      /* Pastikan TOTAL KESELURUHAN selalu muat di lembar tabel terakhir */
+      if (pages.length) {
+        var lastP = pages[pages.length - 1];
+        if (lastP.overhead + lastP.used + grandRowH > SAFE_H && lastP.end - lastP.start > 1) {
+          var movedIdx = lastP.end - 1;
+          lastP.end = movedIdx;
+          lastP.used -= (rowHeights[movedIdx] || 18);
+          var newOver = badgeH + headH + totRowH;
+          pages.push({ start: movedIdx, end: movedIdx + 1, used: (rowHeights[movedIdx] || 18), overhead: newOver });
+          lastP = pages[pages.length - 1];
+        }
+        /* Jika rekap + tanda tangan tidak muat di sisa lembar terakhir, taruh di lembar penutup tersendiri */
+        if (closingH > 0 && lastP.overhead + lastP.used + grandRowH + closingH > SAFE_H) {
+          closingOnSeparatePage = true;
+        }
+      }
+    } finally {
+      if (probe.parentNode) probe.parentNode.removeChild(probe);
+    }
+
+    var totalSheets = pages.length + (closingOnSeparatePage ? 1 : 0);
+    var html = "";
+    pages.forEach(function(pg, k) {
+      var isFirst = k === 0;
+      var isLastTable = k === pages.length - 1;
+      var isLastSheet = isLastTable && !closingOnSeparatePage;
+      var sub = v.i.slice(pg.start, pg.end).reduce(function(a, i) { return a + fNum(data(i).ritasi); }, 0);
+      var headerStrip = isFirst
+        ? ("<div class='mat-alam-page-hd first'><span>Lembar " + (k + 1) + " dari " + totalSheets + "</span></div>" + kopHtml)
+        : ("<div class='mat-alam-page-hd'><span>Laporan Material Alam</span><span>Lembar " + (k + 1) + " dari " + totalSheets + "</span></div>");
+
+      html += "<div class='print-page mat-alam-print-scope" + (isLastSheet ? " last-page" : "") + "'>" +
+        headerStrip +
+        "<table class='mat-alam-print'>" + colgroup + theadHtml + "<tbody>" +
+        cleanRows.slice(pg.start, pg.end).join("") +
+        totalRow("TOTAL LEMBAR INI (" + (pg.end - pg.start) + " catatan)", sub, false) +
+        (isLastTable ? totalRow("TOTAL KESELURUHAN (" + cleanRows.length + " catatan)", semua, true) : "") +
+        "</tbody></table>" +
+        ((isLastTable && !closingOnSeparatePage) ? closingHtml : "") +
+        "</div>";
     });
+
+    if (closingOnSeparatePage) {
+      html += "<div class='print-page mat-alam-print-scope last-page'>" +
+        "<div class='mat-alam-page-hd'><span>Laporan Material Alam — Rekapitulasi &amp; Pengesahan</span><span>Lembar " + totalSheets + " dari " + totalSheets + "</span></div>" +
+        closingHtml +
+        "</div>";
+    }
+
     box.innerHTML = html;
     document.body.classList.add("has-print-pages");
   }
